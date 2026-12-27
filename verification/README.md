@@ -1,0 +1,61 @@
+# KaamCall verification · 28 December 2026
+
+The 99 conversation cases combine **88 isolated checks on EC2** with **11 full browser voice bookings over public HTTPS and WSS**. All inputs are synthetic. The [CSV](responses.csv) contains the prompts, returned text, timings, and booking fields. An additional [11 typed requests](typed.json) check the dashboard separately.
+
+| Language | EC2 cases | Public audio | Saved task | City | When | Budget | Elapsed |
+| --- | ---: | --- | --- | --- | --- | ---: | ---: |
+| English | 8/8 | Pass | clean my kitchen | Mumbai | Monday 9 a.m. | ₹900 | 8.35 s |
+| Hindi | 8/8 | Pass | Get the fan fixed | Jaipur | tomorrow 10 AM | ₹600 | 11.16 s |
+| Bengali | 8/8 | Pass | House cleaning | Kolkata | Friday 9 AM | ₹800 | 12.18 s |
+| Gujarati | 8/8 | Pass | get the door fixed | Ahmedabad | tomorrow 10 AM | ₹700 | 13.02 s |
+| Kannada | 8/8 | Pass | house cleaning | Bangalore | Tomorrow 9 AM | ₹800 | 13.05 s |
+| Malayalam | 8/8 | Pass | The fan needs to be repaired | Kochi | tomorrow 10 AM | ₹600 | 14.1 s |
+| Marathi | 8/8 | Pass | paint the house | Pune | tomorrow 9 AM | ₹3000 | 11.85 s |
+| Odia | 8/8 | Pass | clean the house | Bhubaneswar | Tomorrow 9 AM | ₹800 | 13.17 s |
+| Punjabi | 8/8 | Pass | Get the fan fixed | Amritsar | tomorrow 10 AM | ₹600 | 12.56 s |
+| Tamil | 8/8 | Pass | Clean the house | Chennai | Tomorrow 9 AM | ₹900 | 12.09 s |
+| Telugu | 8/8 | Pass | The door needs to be repaired | Hyderabad | tomorrow 10 AM | ₹700 | 12.32 s |
+
+The elapsed times include login, generation of synthetic caller speech, the greeting, two voice turns, booking inspection, cancellation and sign-out. They do not measure single-turn latency.
+
+## What was checked
+
+Each language had the same eight EC2 scenarios. The tests used live Sarvam services and temporary accounts. The audio draft and dictation used synthesized 8 kHz phone audio. The remaining six checks injected native text at the conversation layer. They exercised translations, replies and state changes without dialing.
+
+| Scenario | Passed | Median duration |
+| --- | ---: | ---: |
+| audio draft | 11/11 | 4.08 s |
+| price correction | 11/11 | 1.36 s |
+| confirm | 11/11 | 0.61 s |
+| cancel | 11/11 | 0.57 s |
+| accept | 11/11 | 1.36 s |
+| counter | 11/11 | 1.37 s |
+| question | 11/11 | 1.38 s |
+| dictation | 11/11 | 0.29 s |
+
+The public runs used fresh guest accounts. Each sent audio for a distinct service request and a confirmation, checked WAV output and reply script, inspected the stored request, and cancelled it. Browser QA also checked separate guest rooms and a ₹850 job through acceptance, completion and earnings on desktop and mobile-sized Chromium pages.
+
+## Findings and limits
+
+The initial EC2 run passed 52 of 88 checks. Failures included lost price corrections, missing service details, short confirmations and API throttling. We changed extraction, kept explicit rupee corrections, handled short native commands and added retries. The checks were then repeated.
+
+A repeated Tamil run misheard ₹900 as ₹9,000. The original test used a substring check on the readback and approved the incorrect synthetic request. The saved-price assertion caught it. The request was cancelled. The test now matches complete amounts. A second transcription checks draft prices when it can identify an amount. If the amounts conflict, the app asks for the budget again. Both models can still make the same mistake. **Verify the spoken amount before confirming.**
+
+The same Tamil amount sometimes produced the wrong number in both transcripts, even with the original standard number word. We changed the Tamil speech renderer to say nine hundreds explicitly. The saved request and spoken readback are checked separately. All three public retests passed with the same input and expected ₹900 amount. The CSV shows the last run for each case, including the Tamil retest.
+
+Short Punjabi replies sometimes switched scripts, and one Kannada task lost its object. The gateway now rechecks short language switches and resolves vague repair descriptions when the item is available. The dashboard also handles truncated JSON and uses localized review messages for drafts.
+
+A signed synthetic Twilio webhook received a stream and a phone-format greeting. An unsigned request was rejected. No carrier call or SMS was sent. These are functional checks on specific samples. They do not establish accuracy for every accent, noisy environment, or future provider response.
+
+## Repeat the checks
+
+Run the following in PowerShell with a private Sarvam key configured. The two language checks use paid APIs. The public check creates and cancels synthetic guest bookings on the selected deployment.
+
+```powershell
+python -m tests.noncalling
+python -m tests.schedule_cases
+python -m tests.assistant_recovery
+python -m tests.language_matrix
+$env:HOSTED_ORIGIN='https://3-108-105-224.sslip.io'
+python -m tests.hosted_audio
+```

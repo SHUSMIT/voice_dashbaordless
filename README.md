@@ -54,6 +54,8 @@ Models propose actions. Python validates account access, price, offer revision a
 
 ## Verification
 
+[Read the AWS verification report and inspect the 99 conversation results.](verification/README.md)
+
 ```powershell
 python -m pip install -r requirements-dev.txt
 python -m playwright install chromium
