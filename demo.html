@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KaamCall</title>
+<link rel="stylesheet" href="/ui/dashboard.css">
+<main>
+<header>
+<div class="brand"><i data-icon="audio-lines"></i>KaamCall</div>
+<nav id="navigation" hidden>
+<button class="selected" onclick="homeView()"><i data-icon="layout-dashboard"></i>Overview</button>
+<button onclick="assistant()"><i data-icon="messages-square"></i>AI assistant</button>
+<button onclick="historyView()"><i data-icon="history"></i>History</button>
+<button onclick="profileView()"><i data-icon="user-round"></i>Profile</button>
+</nav>
+<button id="logout" hidden><i data-icon="log-out"></i>Sign out</button>
+</header>
+<div id="welcome">
+<div class="splash"><h1>Home services,<br>one call away.</h1><img src="/ui/street.svg" alt=""></div>
+<form id="login">
+<h2 id="loginHeading">Sign in by phone</h2>
+<div id="phoneFields">
+<label>Phone number with country code<input type="tel" required name="username" autocomplete="tel" placeholder="+91 or +1"></label>
+<label class="newUser"><input type="checkbox" id="join"> Create a new account</label>
+<div id="signup" hidden>
+<label>Name<input name="name" maxlength="60"></label>
+<label>Address or city<input name="address" maxlength="140"></label>
+<label>Account type<select name="role"><option value="customer">Customer</option><option value="provider">Service provider</option></select></label>
+<label hidden id="skill">Service offered<select name="specialty"></select></label>
+</div>
+</div>
+<div id="otpFields" hidden>
+<p id="sentTo"></p>
+<label>6-digit code<input name="otp" id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" disabled></label>
+<p id="otpTime"></p>
+</div>
+<button class="primary" id="loginSubmit">Send sign-in code</button>
+<div id="otpActions" hidden>
+<button type="button" id="editPhone">Change number</button>
+<button type="button" id="resendCode">Resend code</button>
+</div>
+<p id="pairing" aria-live="polite"></p>
+<p id="loginError" role="alert"></p>
+</form></div>
+<div id="dashboard" hidden>
+<div class="top"><h1 id="title"></h1><button class="avatar" onclick="profileView()" aria-label="Open my profile"></button></div>
+<div class="hero">
+<div><h2 id="headline"></h2><p id="subline"></p>
+<label class="langPick">Voice language<select id="callLang"></select></label><div class="heroButtons"><button id="browse" class="primary" onclick="browse()"><i data-icon="search"></i>All services</button>
+<button id="aiLaunch" onclick="assistant()"><i data-icon="messages-square"></i>Ask AI</button>
+<button id="launch" onclick="startPhone()"><i data-icon="phone"></i>Call assistant</button></div></div>
+<img src="/ui/street.svg" alt="">
+</div>
+<section id="stats"></section>
+<section id="income" hidden><div><b>Earnings</b><input type="month" id="period" aria-label="Earnings period"></div><div><small id="monthLabel"></small><b id="monthly"></b></div><div><small id="yearLabel"></small><b id="yearly"></b></div></section>
+<p id="error" role="alert"></p>
+<div class="jobhead"><h2 id="heading"></h2><div id="filters"></div></div>
+<div id="closedNotice" role="status" hidden><span>A request has closed. It is no longer available.</span><button onclick="this.parentElement.hidden=true">Dismiss</button></div>
+<div id="notice"></div>
+<div id="jobs"></div>
+</div>
+<dialog id="quote" aria-labelledby="quoteHeading">
+<div class="row"><h2 id="quoteHeading">Make a counteroffer</h2><button class="close" onclick="el('quote').close()" aria-label="Close counteroffer"><i data-icon="x"></i></button></div>
+<p id="quoteDetails"></p>
+<form id="quoteForm">
+<label>Your price in rupees<input id="quoteAmount" type="number" min="1" max="100000" step="1" required autofocus></label>
+<p id="quoteHint"></p>
+<div class="row"><button type="button" onclick="el('quote').close()">Cancel</button><button class="primary">Send offer</button></div>
+</form>
+</dialog>
+<dialog id="phone">
+<div class="row"><h2>KaamCall</h2><button class="close" onclick="el('phone').close()" aria-label="Minimize call"><i data-icon="x"></i></button></div>
+<p id="proof" role="status"></p>
+<small>Tap Speak, then Send reply when you finish. Switch languages by speaking in another language.</small><br>
+<button class="primary" id="speak" disabled>Speak</button>
+<button class="primary" id="hangup" disabled>End call</button>
+<p id="phoneError" role="alert"></p>
+</dialog>
+<dialog id="profile">
+<div class="row"><h2>Profile</h2><button class="close" onclick="el('profile').close()" aria-label="Close profile"><i data-icon="x"></i></button></div>
+<div id="identity"></div>
+<label class="preference">Receive calls<input type="checkbox" id="listen"></label>
+<p id="prefNote"></p><p id="prefStatus" role="status"></p><p id="callTurn"></p></dialog>
+<dialog id="archive">
+<div class="row"><h2>History</h2><button class="close" aria-label="Close history" onclick="el('archive').close()"><i data-icon="x"></i></button></div>
+<p class="muted">Completed work</p>
+<div id="records"></div>
+</dialog>
+<dialog id="catalog">
+<div class="row"><h2>All services</h2><button class="close" onclick="el('catalog').close()" aria-label="Close services"><i data-icon="x"></i></button></div>
+<input id="searchServices" type="search" placeholder="Search services or tasks" aria-label="Search services">
+<div id="choices"></div>
+</dialog>
+<dialog id="booking">
+<div class="row"><h2>Request a service</h2><button class="close" onclick="el('booking').close()" aria-label="Close booking"><i data-icon="x"></i></button></div>
+<form id="bookForm">
+<label>Service<select required name="service"></select></label>
+<label>What needs doing?<input name="title" minlength="2" maxlength="140" required placeholder="Fix a leaking kitchen sink"></label>
+<label>Location<input name="area" minlength="2" maxlength="100" required placeholder="Austin, TX"></label>
+<label>Day and time<input name="scheduled" minlength="2" maxlength="80" required placeholder="Friday at 4 PM"></label>
+<label>Budget in INR<input name="pay" type="number" min="1" max="100000" step="1" required placeholder="120"></label>
+<p id="bookError" role="alert"></p>
+<button class="primary">Send request</button>
+<small>A provider must accept before the job is assigned.</small>
+</form></dialog>
+<section id="helper" hidden>
+<div class="chatTools"><h2>AI assistant</h2><button id="newChat" class="primary">+ New chat</button><button class="close" onclick="homeView()" aria-label="Close assistant"><i data-icon="x"></i></button></div>
+<div class="chatLayout">
+<aside id="threads"><label for="chatSelect">Conversations</label><select id="chatSelect"></select><div id="chatList"></div><button id="deleteChat">Delete chat</button></aside>
+<div class="chatPage">
+<div id="chat" aria-live="polite"></div>
+<form id="compose"><textarea id="question" aria-label="Ask the assistant" rows="3" maxlength="700" placeholder="Ask about a job or describe what you need…" required></textarea>
+<div class="row"><input hidden id="jobCard" type="file" accept="image/jpeg,image/png,application/pdf"><button type="button" id="scanJob">Read job card</button><button type="button" id="dictate"><i data-icon="mic"></i>Dictate</button><button class="primary" id="sendAI">Send<i data-icon="arrow-right"></i></button></div>
+<small id="aiHint" role="status"></small></form></div></div></section>
+</main>
+
+<script>
+const el=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const username=sessionStorage.demoUser
+let me=null
+const nameOf=x=>me&&x===username?me.name:(x===username?'You':'Provider')
+let role=sessionStorage.demoRole, jobs=[],sound=true,recognizer,version=0, busy=false
+const button=(label,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+label+'</button>'
+const details=j=>j.title+' in '+j.area+' · '+j.scheduled+' · ₹'+j.pay
+async function api(path='',body,requestKey){
+ const headers={'X-KaamCall-Session':sessionStorage.demoToken}
+ if(requestKey)headers['Idempotency-Key']=requestKey
+ if(body)Object.assign(headers,{'Content-Type':'application/json','x-passcode':sessionStorage.demoCode||''})
+ const r=await fetch('/api/demo'+path,{headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})})
+ if(r.status===401&&path!=='/login'){
+   const reason=(await r.json()).detail
+   if(reason==='Passcode required.'){sessionStorage.demoCode=prompt('Dispatch passcode')||'';throw Error('Please retry.')}
+   clearSession();throw Error(reason)
+ }
+ if(!r.ok){const data=await r.json();throw Error(typeof data.detail==='string'?data.detail:'Check your booking details.')}
+ return r.json()
+}
+let loadId=0
+async function load(){
+ const seq=++loadId
+ try{
+  const next=await api()
+  if(seq!==loadId)return
+  const gone=jobs.filter(j=>['Requested','Negotiating'].includes(j.status)&&!next.some(x=>x.id===j.id))
+  if(gone.length){
+   el('closedNotice').hidden=false
+   if(gone.some(j=>j.id===el('quote').dataset.job))el('quote').close()
+   if(typeof clearProposal==='function')clearProposal()
+  }
+  jobs=next;render()
+ }catch(e){el('error').textContent=el('phoneError').textContent=e.message}
+}
+async function save(path,body,message){
+ if(busy)return
+ busy=true;el('error').textContent=el('phoneError').textContent=''
+ el('jobs').inert=el('notice').inert=true
+ try{await api(path,body);await load()}
+ catch(e){el('error').textContent=el('phoneError').textContent=e.message;await load();}finally{
+  busy=false
+  el('jobs').inert=el('notice').inert=false
+ }
+}
+function bid(id,action,revision,candidate=''){
+ if(action!=='counter')return save('/'+id,{action,revision,candidate})
+ const job=jobs.find(j=>j.id===id)
+ const offer=job.offers?.find(o=>o.candidate===candidate)
+ const latest=offer?.price||JSON.parse(job.bids||'[]').at(-1)||job.pay
+ el('quote').dataset.job=id
+ el('quoteDetails').textContent=job.title+(offer?' · '+offer.provider_name:'')+' · Current offer ₹'+latest
+ el('quoteHint').textContent=revision===2?'Final offer. The customer can accept or decline.':'The other person can accept, decline or counter.'
+ if(offer){
+  const bidders=job.offers.filter(o=>o.callback==='customer')
+  el('quoteDetails').textContent=job.title+' · '+bidders.map(o=>o.provider_name+' ₹'+o.price).join(' · ')
+  el('quoteHint').textContent='Your price is a maximum. We will book the lowest available offer within it at the quoted price. Otherwise we will send your price to bidders who can still negotiate.'
+ }
+ el('quoteAmount').value=''
+ el('quoteAmount').placeholder=String(latest)
+ el('quoteForm').onsubmit=e=>{
+  e.preventDefault()
+  if(busy)return
+  el('quote').close()
+  save('/'+id,{action,amount:el('quoteAmount').valueAsNumber,revision,candidate})
+ }
+ showPanel('quote')
+}
+function act(id,action,rating=0){
+ const j=jobs.find(x=>x.id===id)
+ if(action==='cancel'&&!confirm('Remove “'+j.title+'” and all offers? This cannot be undone.'))return
+ const msg={accept:'Booked. The customer dashboard is updated.',decline:'Offer declined.',answer:j.status==='Declined'?'Offer declined for '+j.title+'.':role==='provider'?'Booking confirmed. '+details(j)+'.':(j.provider_name||nameOf(j.provider))+' accepted your request. '+details(j)+'.'}
+ save('/'+id,{action,rating},msg[action])
+}
+const icon=id=>'<svg aria-hidden="true"><use href="/ui/icons.svg#i-'+id+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
+const tile=(id,c)=>'<div class="tile '+c+'">'+icon(id)+'</div>'
+let filter='All'
+function homeView(){if(location.hash==='#assistant')location.hash='overview';filter='All';render();window.scrollTo(0,0)}
+function showPanel(id){if(!el(id).open)el(id).showModal()}
+function filterJobs(f){filter=f;render()}
+const archived=j=>['Completed','Cancelled','Declined'].includes(j.status)
+const dateLabel=stamp=>new Date(stamp).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})
+function historyView(){
+ showPanel('archive')
+ const completed=jobs.filter(j=>j.status==='Completed').sort((a,b)=>(b.completed_at||'').localeCompare(a.completed_at||''))
+ el('records').innerHTML=completed.map(j=>'<details><summary>'+esc(j.title)+' &middot; ₹'+j.pay+'<small>'+(j.completed_at?dateLabel(j.completed_at):'Completion date unavailable')+'</small></summary><p>'+esc(j.area)+' &middot; '+esc(j.scheduled)+'</p><p>'+ (role==='provider'?'Customer: '+esc(j.customer_name):'Provider: '+esc(j.provider_name))+'</p>'+(j.rating?'<p>Rating: '+j.rating+' / 5</p>':'')+'</details>').join('')||'<p class="emptyHistory">Completed jobs will appear here.</p>'
+}
+function service(title){
+ if(/paint/i.test(title))return tile('paint-roller','lilac')
+ if(/clean|wash/i.test(title))return tile('spray-can','blue')
+ if(/fence|build|wood/i.test(title))return tile('hammer','gold')
+ return tile('wrench','peach')
+}
+function render(){
+ const waitingOn=jobs.filter(j=>j.status==='Negotiating'&&j.callback!==role&&(!j.offers||j.offers.length===1))
+ el('callTurn').textContent=waitingOn.map(j=>{
+  const other=role==='provider'?j.customer_name:j.provider_name
+  const amount=JSON.parse(j.bids).at(-1)
+  return j.title+' · You offered ₹'+amount+'. Waiting for '+other+' to respond. No call is due for this offer yet.'
+ }).join(' ')
+ const p=role==='provider',done=jobs.filter(j=>j.status==='Completed'),active=jobs.filter(j=>['Assigned','In progress','On hold'].includes(j.status)),rated=done.filter(j=>j.rating)
+ el('browse').hidden=p
+ el('aiLaunch').classList.toggle('primary',p)
+ el('income').hidden=!p
+ if(p)earnings()
+ el('title').textContent=p?'My bookings':'My requests'
+ document.querySelector('.avatar').textContent=nameOf(username).charAt(0).toUpperCase()
+ el('headline').textContent=p?'Ready for the next job?':'What needs fixing?'
+ el('subline').textContent=p?'Find open jobs and discuss your rate.':'Tell us what you need, when and where.'
+ const stats=p?[[active.length,'Active','briefcase-business','peach'],[done.length,'Completed','circle-check','blue'],[rated.length?(rated.reduce((s,j)=>s+j.rating,0)/rated.length).toFixed(1):'—','Rating','star','gold']]:[[jobs.length,'Requests','clipboard-list','peach'],[active.length,'Assigned','clock-3','lilac'],[done.length,'Completed','circle-check','blue']]
+ el('stats').innerHTML=stats.map(([v,k,i,c])=>'<div class="metric">'+tile(i,c)+'<div><b>'+v+'</b><small>'+k+'</small></div></div>').join('')
+ const incoming=jobs.filter(j=>j.callback===role)
+ const notice=el('notice')
+ notice.replaceChildren()
+ if(incoming.length){
+  const job=incoming.at(-1)
+  const prompt=job.status==='Completed'?'Rate your service':job.status==='On hold'?'Customer reported unfinished work':job.status==='Negotiating'?'New price to review':job.status==='Requested'?'New offer':job.status==='Declined'?'Offer declined':'Booking update'
+  notice.innerHTML=icon('inbox')+esc(job.title)+' &middot; '+prompt+' '+button('Review',"reviewJob('"+job.id+"')")
+ }
+ el('heading').textContent=p?'Job board':'Service requests'
+ el('filters').innerHTML=['All','Active','Completed'].map(f=>button(f,"filterJobs('"+f+"')",filter===f?'selected':'')).join('')
+ const visible=jobs.filter(j=>filter==='All'||(filter==='Active'?!archived(j):j.status==='Completed')).reverse()
+ el('jobs').innerHTML=visible.map(j=>{
+ const b=(label,a,n=0)=>button(label,"act('"+j.id+"','"+a+"',"+n+")")
+ let actions=''
+ if(j.status==='Requested'&&!p)actions=b('Cancel request','cancel')
+ const prices=JSON.parse(j.bids||'[]')
+ const respond=(label,a)=>button(label,"bid('"+j.id+"','"+a+"',"+prices.length+")")
+ if(j.status==='Requested'&&p)actions=b('Accept ₹'+j.pay,'accept')+respond('Counteroffer','counter')+b('Decline','decline')+actions
+ if(j.status==='Negotiating'){
+   actions=j.callback===role?respond('Accept ₹'+prices.at(-1),'accept')+respond('Reject','decline')+(prices.length<3?respond('Counteroffer','counter'):' Final price'):'Waiting for '+esc(p?j.customer_name:j.provider_name)
+ }
+ if(prices.length&&j.status==='Negotiating')actions='<p>'+prices.map((x,i)=>(i%2?'Customer':esc(j.provider_name))+' ₹'+x).join(' / ')+'</p>'+actions
+ if(!p&&j.status==='Negotiating'){
+  actions='<div class="offerList">'+j.offers.map(o=>{
+   const reply=(label,action)=>button(label,"bid('"+j.id+"','"+action+"',"+o.prices.length+",'"+o.candidate+"')")
+   const controls=o.callback==='customer'?reply('Accept ₹'+o.price,'accept')+reply(j.last_chance?'Decline and close':'Reject offer','decline')+(o.prices.length===3?'Final offer':''):'You offered ₹'+o.prices.at(-1)+' &middot; Awaiting reply'
+   return '<div class="offerRow"><strong>'+esc(o.provider_name)+' &middot; ₹'+o.price+'</strong><div>'+controls+'</div></div>'
+  }).join('')+'</div>'
+  const first=j.offers.find(o=>o.prices.length===1)
+  if(first)actions+=button(j.offers.filter(o=>o.prices.length===1).length>1?'Counteroffer to all':'Counteroffer',"bid('"+j.id+"','counter',1,'"+first.candidate+"')")
+  if(j.last_chance)actions='All declined. Lowest previous price &middot; Last chance to book.'+actions
+  else actions+=b('Cancel request','cancel')
+ }
+ if(p&&j.status==='Assigned')actions=b('Start work','start')
+ if(p&&j.status==='In progress')actions=b('Finish work','finish')
+ if(j.status==='On hold')actions=p?'Finish the remaining work. Earnings resume when the customer confirms.':b('Confirm completion','confirm')
+ if(j.status==='Completed'){
+  actions=j.rating?'<span>★ '+j.rating+' / 5</span>':p?'Awaiting rating':'Rate '+esc(j.provider_name)+'<br>'+[1,2,3,4,5].map(n=>b(n+' ★','rate',n)).join('')
+  if(!p&&!j.rating)actions+=b('Not completed','hold')
+ }
+ const who=p?j.customer_name:j.status==='Negotiating'?'':j.provider_name
+ const color=({Assigned:'blue',Negotiating:'gold',Completed:'lilac','In progress':'peach',Requested:'peach'})[j.status]||'gold'
+ return '<article id="job-'+j.id+'">'+service(j.title)+'<div class="body"><h3>'+esc(j.title)+'</h3><div class="meta"><span>'+icon('map-pin')+esc(j.area)+'</span><span>'+icon('calendar-days')+esc(j.scheduled)+'</span>'+(j.service?'<span>'+esc(j.service)+'</span>':'')+(who?'<span>'+icon('user-round')+esc(who)+'</span>':'')+'</div></div><span class="pill '+color+'">'+j.status+'</span><div class="price">₹'+j.pay+'</div><div class="actions">'+actions+'</div></article>'
+ }).join('')||'<article class="empty">'+icon('inbox')+(filter!=='All'?'Nothing in this view yet.':p?'No offers yet. Check back for new work.':'Your first request will appear here.')+'</article>'
+}
+function clearSession(){
+ listener?.close();currentCall?.close()
+
+ for(const k of ['demoToken','demoRole','demoCode','demoUser'])sessionStorage.removeItem(k)
+ location.reload()
+}
+el('logout').onclick=async()=>{try{await api('/logout',{})}finally{clearSession()}}
+if(username&&role&&sessionStorage.demoToken){
+ el('welcome').hidden=true;el('navigation').hidden=false
+ el('logout').hidden=el('dashboard').hidden=false
+}
+</script><script src="/ui/profile.js"></script><script src="/ui/work.js"></script></html>

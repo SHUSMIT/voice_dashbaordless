@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KaamCall</title>
+<style>
+:root{
+  --ink:#17242b; --muted:#5c6b72; --paper:#eef1ef; --panel:#ffffff; --line:#d7dedb;
+  --green:#0f6b4f; --green-bg:#dcefe7; --amber:#b9780a; --amber-bg:#fbefd2;
+  --brick:#a8382d; --brick-bg:#f8dfdb; --slate-bg:#e6eaec; --focus:#0b57d0;
+  --font:"Avenir Next","Segoe UI",system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#e8eeec; --muted:#9db0b8; --paper:#0f171b; --panel:#172228; --line:#2a3a41;
+    --green:#4fc79d; --green-bg:#12392d; --amber:#f0b64a; --amber-bg:#3a2d0f;
+    --brick:#f08a7e; --brick-bg:#40201c; --slate-bg:#22313a; --focus:#7aa7ff;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--paper);color:var(--ink);line-height:1.45;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:26px;letter-spacing:-.01em;margin:0}
+.tag{color:var(--muted);margin:2px 0 0}
+.live{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--green)}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel+.panel{margin-top:16px}
+h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+textarea{resize:vertical;min-height:54px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btn{cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:7px;padding:10px 14px;font-weight:600;width:100%;margin-top:14px}
+.btn.small{width:auto;margin:0;padding:7px 12px;font-size:13px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--brick);font-size:13px;min-height:18px;margin-top:8px}
+.stats{display:flex;gap:22px;margin-bottom:14px;color:var(--muted);font-size:13px}
+.stats b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--slate-bg);color:var(--muted)}
+.chip.good{background:var(--green-bg);color:var(--green)}
+.chip.warn{background:var(--amber-bg);color:var(--amber)}
+.chip.bad{background:var(--brick-bg);color:var(--brick)}
+.jobhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.jobhead h3{margin:0;font-size:19px}
+.meta{color:var(--muted);margin:2px 0 0}
+/* the relay: one node per worker called, in order */
+.relay{display:flex;align-items:flex-start;margin:20px 0 6px;overflow-x:auto;padding-bottom:6px}
+.node{display:flex;flex-direction:column;align-items:center;min-width:104px;position:relative;text-align:center}
+.node+.node::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:3px;background:var(--line)}
+.node.done+.node::before,.node.bad+.node::before{background:var(--ink)}
+.bubble{width:28px;height:28px;border-radius:50%;background:var(--slate-bg);border:3px solid var(--line);position:relative;z-index:1}
+.node.live .bubble{background:var(--amber);border-color:var(--amber);animation:pulse 1.4s ease-out infinite}
+.node.good .bubble{background:var(--green);border-color:var(--green)}
+.node.bad .bubble{background:var(--panel);border-color:var(--brick)}
+.node.quiet .bubble{background:var(--panel);border-color:var(--muted)}
+.node .who{font-weight:600;margin-top:6px;font-size:14px}
+.node .st{font-size:12px;color:var(--muted)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,147,13,.5)}100%{box-shadow:0 0 0 12px rgba(217,147,13,0)}}
+@media (prefers-reduced-motion:reduce){.node.live .bubble{animation:none}}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.talk{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:8px 12px;border-radius:12px;background:var(--slate-bg)}
+.msg.agent{align-self:flex-start}
+.msg.worker{align-self:flex-end;background:var(--green-bg);color:var(--ink)}
+.msg small{display:block;color:var(--muted);font-size:11px;margin-bottom:1px}
+.event{align-self:center;color:var(--muted);font-size:12.5px;text-align:center}
+.sim{margin:14px 0 16px;border:1px dashed var(--amber);border-radius:8px;padding:12px;background:var(--amber-bg)}
+.sim p{margin:0 0 8px;font-size:13px}
+.sim .line{display:flex;gap:8px}
+.sim .line input{flex:1}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;text-align:left;width:100%}
+.item.sel{border-color:var(--ink)}
+.item b{display:block}
+.item span.sub{font-size:12.5px;color:var(--muted)}
+.wk{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.wk:last-child{border:0}
+.wk>span:last-child{white-space:nowrap;color:var(--muted);font-size:13px}
+.wk .sub{color:var(--muted);font-size:13px}
+.wk .x{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 4px}
+details summary{cursor:pointer;color:var(--muted);margin-top:10px}
+.empty{color:var(--muted);padding:22px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>KaamCall</h1>
+      <p class="tag">Voice dispatch for daily-wage work</p>
+    </div>
+    <div class="live"><span class="dot" id="dot"></span><span id="livetxt">Connecting</span></div>
+  </header>
+
+  <div class="grid">
+    <aside>
+      <section class="panel">
+        <h2>Post a job</h2>
+        <div id="gate" hidden>
+          <label for="pass">Passcode</label>
+          <input id="pass" type="password" autocomplete="off">
+        </div>
+        <label for="title">What needs doing</label>
+        <input id="title" placeholder="Leaky kitchen sink" maxlength="120">
+        <div class="row">
+          <div><label for="trade">Trade</label><select id="trade"></select><label for="lang">Direct call language</label><select id="lang"></select></div>
+          <div><label for="pay">Pay (rupees)</label><input id="pay" inputmode="numeric" placeholder="500"></div>
+        </div>
+        <div class="row">
+          <div><label for="area">Area</label><input id="area" placeholder="Indiranagar"></div>
+          <div><label for="when">When</label><input id="when" placeholder="today at 4 PM"></div>
+        </div>
+        <label for="customer">Customer name</label>
+        <input id="customer" placeholder="Mr. Verma" maxlength="60">
+        <label for="notes">Notes for the worker</label>
+        <textarea id="notes" placeholder="Second floor, parts will be provided" maxlength="300"></textarea>
+        <p class="hint">Choose a language for the greeting. Speak in English or any of ten Indian languages.</p>
+        <label for="numbers">Phone numbers to call</label>
+        <input id="numbers" placeholder="+91 98765 43210">
+        <p class="hint" id="numhint">Optional. Calls these phones in order. Leave empty to use the saved workers.</p>
+        <button class="btn" id="go">Find a worker</button>
+        <div class="err" id="err" role="alert"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Workers</h2>
+        <div id="workers"></div>
+        <details>
+          <summary>Add a worker</summary>
+          <label for="wname">Name</label><input id="wname" maxlength="60">
+          <div class="row">
+            <div><label for="wtrade">Trade</label><select id="wtrade"></select><label for="wlang">Preferred language</label><select id="wlang"></select></div>
+          </div>
+          <label for="wphone">Phone</label><input id="wphone" placeholder="+91 98765 43210">
+          <label for="warea">Area</label><input id="warea" maxlength="80">
+          <button class="btn ghost" id="addw">Add worker</button>
+          <div class="err" id="werr" role="alert"></div>
+        </details>
+      </section>
+    </aside>
+
+    <main>
+      <div class="stats">
+        <div><b id="s-open">0</b>calling now</div>
+        <div><b id="s-booked">0</b>booked</div>
+        <div><b id="s-calls">0</b>calls placed</div>
+      </div>
+      <section class="panel" id="stage">
+        <div class="empty">No jobs yet. Post one and the calls will show up here.</div>
+      </section>
+      <div class="sim" id="sim" hidden>
+        <p><b>Test mode.</b> Calls are simulated. Reply as the worker who is being called.</p>
+        <div class="line">
+          <input id="say" placeholder="Try: haan, main aa jaunga" autocomplete="off">
+          <button class="btn small" id="send">Send</button>
+          <button class="btn small ghost" id="nopick">Doesn't pick up</button>
+        </div>
+      </div>
+      <section class="panel">
+        <h2>Recent jobs</h2>
+        <div class="list" id="history"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const JOB = {queued:["Starting",""], calling:["Calling","warn"], booked:["Booked","good"], unfilled:["No worker found","bad"], cancelled:["Cancelled",""]};
+const ATT = {calling:["Ringing","live"], talking:["On the call","live"], accepted:["Accepted","good"], declined:["Declined","bad"], no_answer:["No answer","quiet"], no_decision:["Hung up","quiet"], failed:["Failed","bad"]};
+let cfg = {}, jobs = [], openId = null, detail = null, timer = null;
+let passcode = "";
+try { passcode = sessionStorage.getItem("kc_pass") || ""; } catch (e) {}
+
+async function api(path, opts = {}) {
+  const headers = {"Content-Type":"application/json"};
+  if (passcode) headers["X-Passcode"] = passcode;
+  const r = await fetch(path, {...opts, headers});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || "Something went wrong.");
+  return data;
+}
+const hhmm = iso => iso ? new Date(iso).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"}) : "";
+
+function fillSelect(el, items) { el.innerHTML = items.map(t => `<option value="${esc(t)}">${esc(t[0].toUpperCase() + t.slice(1))}</option>`).join(""); }
+
+async function boot() {
+  cfg = await api("/api/config");
+  for(const id of ["lang","wlang"]) for(const [code,name] of Object.entries(cfg.languages)) $(id).add(new Option(name,code,false,code==="hi"));
+  fillSelect($("trade"), cfg.trades); fillSelect($("wtrade"), cfg.trades);
+  $("gate").hidden = !cfg.passcode_required;
+  $("pass").value = passcode;
+  $("numhint").textContent = cfg.test_mode
+    ? "Optional. Test mode never dials, so you can leave this empty."
+    : "Optional. Calls these phones in order. Leave empty to use the saved workers.";
+  await refresh();
+  connect();
+  setInterval(refresh, 5000);
+}
+
+function connect() {
+  const es = new EventSource("/api/events");
+  es.onopen = () => { $("dot").classList.add("on"); $("livetxt").textContent = "Live"; };
+  es.onerror = () => { $("dot").classList.remove("on"); $("livetxt").textContent = "Reconnecting"; };
+  es.addEventListener("refresh", () => { clearTimeout(timer); timer = setTimeout(refresh, 250); });
+}
+
+async function refresh() {
+  try {
+    const [list, workers] = await Promise.all([api("/api/jobs"), api("/api/workers")]);
+    jobs = list.jobs;
+    $("s-open").textContent = list.stats.open; $("s-booked").textContent = list.stats.booked; $("s-calls").textContent = list.stats.calls;
+    if (!openId && jobs.length) openId = jobs[0].id;
+    if (openId && !jobs.find(j => j.id === openId)) openId = jobs[0]?.id || null;
+    detail = openId ? await api("/api/jobs/" + openId) : null;
+    renderWorkers(workers); renderStage(); renderHistory();
+  } catch (e) { /* the next refresh will retry */ }
+}
+
+function renderWorkers(ws) {
+  $("workers").innerHTML = ws.length ? ws.map(w => `
+    <div class="wk"><span><b>${esc(w.name)}</b><br><span class="sub">${esc(w.trade)}${w.area ? ", " + esc(w.area) : ""}</span></span>
+    <span>${esc(w.phone)} <button class="x" data-del="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">&times;</button></span></div>`).join("")
+    : '<div class="hint">No workers yet.</div>';
+}
+
+function renderStage() {
+  const sim = $("sim");
+  if (!detail) { $("stage").innerHTML = '<div class="empty">No jobs yet. Post one and the calls will show up here.</div>'; sim.hidden = true; return; }
+  const j = detail, [label, tone] = JOB[j.status] || [j.status, ""];
+  const nodes = j.attempts.map(a => {
+    const [t, c] = ATT[a.status] || [a.status, ""];
+    return `<div class="node ${c}"><div class="bubble"></div><div class="who">${esc(a.worker_name || a.worker_phone)}</div><div class="st">${t}</div></div>`;
+  }).join("");
+  const sms = j.attempts.filter(a => a.sms).map(a => esc(a.sms)).join(" ");
+  const talk = j.messages.map(m => {
+    if (m.role === "event") return `<div class="event">${esc(m.text)}</div>`;
+    return `<div class="msg ${m.role}"><small>${m.role === "agent" ? "Kaam" : "Worker"} &middot; ${hhmm(m.created_at)}</small>${esc(m.text)}</div>`;
+  }).join("");
+  const box = $("stage"), atBottom = box.querySelector(".talk") ? (() => { const t = box.querySelector(".talk"); return t.scrollHeight - t.scrollTop - t.clientHeight < 40; })() : true;
+  box.innerHTML = `
+    <div class="jobhead">
+      <div><h3>${esc(j.title)}</h3>
+      <p class="meta">${esc(j.trade)} in ${esc(j.area)}, ${esc(j.when_text)}, ${esc(j.pay)} rupees${j.customer ? ", for " + esc(j.customer) : ""}</p></div>
+      <div><span class="chip ${tone}">${label}</span>
+      ${["queued","calling"].includes(j.status) ? ' <button class="btn small ghost" id="cancel">Cancel</button>' : ""}</div>
+    </div>
+    ${nodes ? `<div class="relay">${nodes}</div>` : ""}
+    ${j.status === "booked" ? `<p class="note">${esc(j.worker_name)} is booked. ${sms}</p>` : ""}
+    <div class="talk">${talk}</div>`;
+  const t = box.querySelector(".talk"); if (atBottom) t.scrollTop = t.scrollHeight;
+  sim.hidden = !(cfg.test_mode && j.attempts.some(a => ["calling","talking"].includes(a.status)));
+}
+
+function renderHistory() {
+  $("history").innerHTML = jobs.length ? jobs.map(j => {
+    const [label, tone] = JOB[j.status] || [j.status, ""];
+    return `<button class="item ${j.id === openId ? "sel" : ""}" data-open="${esc(j.id)}">
+      <span><b>${esc(j.title)}</b><span class="sub">${esc(j.trade)} in ${esc(j.area)}, ${esc(j.pay)} rupees</span></span>
+      <span class="chip ${tone}">${label}</span></button>`;
+  }).join("") : '<div class="hint">Jobs you post will be listed here.</div>';
+}
+
+$("go").onclick = async () => {
+  $("err").textContent = ""; const btn = $("go"); btn.disabled = true;
+  try {
+    passcode = $("pass").value; try { sessionStorage.setItem("kc_pass", passcode); } catch (e) {}
+    const body = {
+      title: $("title").value, trade: $("trade").value, area: $("area").value, pay: Number($("pay").value),
+      when: $("when").value || "today", customer: $("customer").value, notes: $("notes").value, lang: $("lang").value,
+      numbers: $("numbers").value.split(",").map(s => s.trim()).filter(Boolean)
+    };
+    if (!body.title.trim() || !body.area.trim() || !/^\d+$/.test($("pay").value.trim())) throw new Error("Add the job, area and pay in whole rupees.");
+    const job = await api("/api/jobs", {method:"POST", body: JSON.stringify(body)});
+    openId = job.id; await refresh();
+  } catch (e) { $("err").textContent = e.message; }
+  btn.disabled = false;
+};
+
+$("addw").onclick = async () => {
+  $("werr").textContent = "";
+  try {
+    await api("/api/workers", {method:"POST", body: JSON.stringify({name:$("wname").value, trade:$("wtrade").value, lang:$("wlang").value, phone:$("wphone").value, area:$("warea").value})});
+    ["wname","wphone","warea"].forEach(i => $(i).value = ""); await refresh();
+  } catch (e) { $("werr").textContent = e.message; }
+};
+
+async function speak() {
+  const text = $("say").value.trim(); if (!text) return;
+  $("send").disabled = true;
+  try { await api("/api/sim/latest/say", {method:"POST", body: JSON.stringify({text})}); $("say").value = ""; }
+  catch (e) { alert(e.message); }
+  $("send").disabled = false; $("say").focus(); refresh();
+}
+$("send").onclick = speak;
+$("say").onkeydown = e => { if (e.key === "Enter") speak(); };
+$("nopick").onclick = async () => { try { await api("/api/sim/latest/hangup?outcome=no_answer", {method:"POST"}); } catch (e) { alert(e.message); } refresh(); };
+
+document.addEventListener("click", async e => {
+  const open = e.target.closest("[data-open]"); if (open) { openId = open.dataset.open; refresh(); }
+  const del = e.target.closest("[data-del]"); if (del) { await api("/api/workers/" + del.dataset.del, {method:"DELETE"}).catch(() => {}); refresh(); }
+  if (e.target.id === "cancel") { await api("/api/jobs/" + openId + "/cancel", {method:"POST"}).catch(() => {}); refresh(); }
+});
+
+boot();
+</script>
+</body>
+</html>
