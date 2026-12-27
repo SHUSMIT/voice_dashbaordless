@@ -12,6 +12,7 @@ from config import S, env
 gateway = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 base = env("VOICE_GATEWAY_URL").rstrip("/")
 import asyncio
+from schedule import overlaps
 import re
 import time
 import secrets
@@ -217,7 +218,7 @@ async def notify(job, actor, only=None):
                 continue
             if initial:
                 bookings = await main.store.select("demo_bookings", {"provider":user})
-                if any(j["status"] in ("Assigned","In progress") and j["scheduled"].strip().casefold()==job["scheduled"].strip().casefold() for j in bookings):
+                if any(j["status"] in ("Assigned","In progress") and overlaps(j["scheduled"],job["scheduled"]) for j in bookings):
                     lines[user].release()
                     continue
             await dial(user, identity, job)

@@ -1,5 +1,7 @@
 """KaamCall: voice dispatch for daily-wage work. FastAPI app (dashboard + API + Twilio webhooks)."""
 import asyncio
+from schedule import overlaps
+from booking_text import stated_price
 import secrets
 import hmac
 import json
@@ -655,7 +657,7 @@ async def change_booking(user, booking_id, body, *, voice=False):
                 # pending counter is not a price the provider has agreed to.
                 occupied=await store.select("demo_bookings",where_in=("status",["Assigned","In progress"]))
                 busy={r["provider"] for r in occupied if
-                      r["scheduled"].strip().casefold()==row["scheduled"].strip().casefold()}
+                      overlaps(r["scheduled"],row["scheduled"])}
                 asks=[u for u,b in threads.items() if b and len(b)%2 and u in PROVIDERS
                       and u not in busy and eligible(u,row)]
                 if not asks:
@@ -681,7 +683,7 @@ async def change_booking(user, booking_id, body, *, voice=False):
             if action in ("accept","counter"):
                 bookings=await store.select("demo_bookings",{"provider":candidate})
                 if any(j["status"] in ("Assigned","In progress") and
-                       j["scheduled"].strip().casefold()==job["scheduled"].strip().casefold() for j in bookings):
+                       overlaps(j["scheduled"],job["scheduled"]) for j in bookings):
                     raise HTTPException(409,"The provider already has a booking at that time.")
             if action=="counter" and body.amount==(bids[-1] if bids else row["pay"]):
                 raise HTTPException(409,"That is the current price. Choose Accept to book it.")
@@ -1060,7 +1062,7 @@ When asked about a discrepancy, explain included and excluded amounts. On hold j
                         "pay":{"type":["integer","null"]}},
                      "required":["service","title","area","scheduled","pay"]}},
         "required":["answer","action","index","amount","rating","draft"]}
-    prompt += " Use English JSON keys. Write answer in the caller's language. Use null for unknown numbers, empty strings for unknown text. Preserve all prices. Copy scheduled verbatim from the user, in their language, including relative days. Never calculate or invent a date."
+    prompt += " Use English JSON keys. Write answer in the caller's language. For book put the budget in draft.pay, never amount. Use null for unknown numbers, empty strings for unknown text. Preserve all prices. Copy scheduled verbatim from the user, in their language, including relative days. Never calculate or invent a date."
     payload = dict(model=S.sarvam_model,temperature=0,max_tokens=850,
                    response_format={"type":"json_schema","json_schema":{"name":"proposal","strict":True,"schema":schema}},
                    messages=[{"role":"system","content":prompt},
@@ -1077,6 +1079,9 @@ When asked about a discrepancy, explain included and excluded amounts. On hold j
         action=data.get("action")
         if action=="book" and role=="customer":
             draft=data.get("draft") or {}
+            explicit = stated_price(body.messages[-1])
+            if explicit is not None:
+                draft["pay"] = explicit
             # Reject invented calendar dates. The user can fill the field on review.
             scheduled=str(draft.get("scheduled",""))
             if any(part not in " ".join(body.messages) for part in re.findall(r"\d{4}-\d{1,2}-\d{1,2}",scheduled)):
