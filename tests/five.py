@@ -28,7 +28,7 @@ async def run(db):
             await p.get_by_text(u.title(),exact=True).click()
 
             await p.locator('#launch').wait_for()
-            auth[u]={'Authorization':'Bearer '+await p.evaluate('sessionStorage.demoToken')}
+            auth[u]={'Authorization':'Bearer '+await p.evaluate('sessionStorage.sarvamDemoToken')}
         await asyncio.gather(*(setup(u) for u in users))
         async def talk(u):
             p=pages[u]

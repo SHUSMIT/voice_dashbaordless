@@ -116,20 +116,20 @@
 
 <script>
 const el=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const username=sessionStorage.demoUser
+const username=sessionStorage.sarvamDemoUser
 let me=null
 const nameOf=x=>me&&x===username?me.name:(x===username?'You':'Provider')
-let role=sessionStorage.demoRole, jobs=[],sound=true,recognizer,version=0, busy=false
+let role=sessionStorage.sarvamDemoRole, jobs=[],sound=true,recognizer,version=0, busy=false
 const button=(label,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+label+'</button>'
 const details=j=>j.title+' in '+j.area+' · '+j.scheduled+' · ₹'+j.pay
 async function api(path='',body,requestKey){
- const headers={'X-KaamCall-Session':sessionStorage.demoToken}
+ const headers={'X-KaamCall-Session':sessionStorage.sarvamDemoToken}
  if(requestKey)headers['Idempotency-Key']=requestKey
- if(body)Object.assign(headers,{'Content-Type':'application/json','x-passcode':sessionStorage.demoCode||''})
+ if(body)Object.assign(headers,{'Content-Type':'application/json','x-passcode':sessionStorage.sarvamDemoCode||''})
  const r=await fetch('/api/demo'+path,{headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})})
  if(r.status===401&&path!=='/login'){
    const reason=(await r.json()).detail
-   if(reason==='Passcode required.'){sessionStorage.demoCode=prompt('Dispatch passcode')||'';throw Error('Please retry.')}
+   if(reason==='Passcode required.'){sessionStorage.sarvamDemoCode=prompt('Dispatch passcode')||'';throw Error('Please retry.')}
    clearSession();throw Error(reason)
  }
  if(!r.ok){const data=await r.json();throw Error(typeof data.detail==='string'?data.detail:'Check your booking details.')}
@@ -275,11 +275,11 @@ function render(){
 function clearSession(){
  listener?.close();currentCall?.close()
 
- for(const k of ['demoToken','demoRole','demoCode','demoUser'])sessionStorage.removeItem(k)
+ for(const k of ['sarvamDemoToken','sarvamDemoRole','sarvamDemoCode','sarvamDemoUser'])sessionStorage.removeItem(k)
  location.reload()
 }
 el('logout').onclick=async()=>{try{await api('/logout',{})}finally{clearSession()}}
-if(username&&role&&sessionStorage.demoToken){
+if(username&&role&&sessionStorage.sarvamDemoToken){
  el('welcome').hidden=true;el('navigation').hidden=false
  el('logout').hidden=el('dashboard').hidden=false
 }

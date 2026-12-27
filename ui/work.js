@@ -71,7 +71,7 @@ form.onsubmit=async e=>{
 let messages=[],mic=null
 const chat=el('chat'),question=el('question')
 let threads=[],current=null,loaded=false
-const chatKey='chat-'+username
+const chatKey='sarvam-chat-'+username
 function bubble(text,mine=false,remember=true){
  if(!mine)text=text.replace(' No jobs are on hold.', '\n\nNo jobs are on hold.')
  if(remember&&current)current.lines.push([mine,text])
@@ -134,7 +134,7 @@ function openChat(thread){
 }
 function assistant(){location.hash='assistant'}
 async function chatRoute(){
- if(!username||!sessionStorage.demoToken)return
+ if(!username||!sessionStorage.sarvamDemoToken)return
  const active=location.hash==='#assistant'
  el('dashboard').hidden=active
  el('helper').hidden=!active
@@ -235,7 +235,7 @@ dictate.onclick=async()=>{
     if(rec.discard)return
     hint.textContent='Transcribing…'
     const r=await fetch('/api/demo/assistant/dictate',{method:'POST',
-     headers:{'X-KaamCall-Session':sessionStorage.demoToken,'x-passcode':sessionStorage.demoCode||''},
+     headers:{'X-KaamCall-Session':sessionStorage.sarvamDemoToken,'x-passcode':sessionStorage.sarvamDemoCode||''},
      body:new Blob(chunks,{type:rec.mimeType||chunks[0].type})})
     const data=await r.json()
     if(!r.ok)throw Error(data.detail)
@@ -263,7 +263,7 @@ window.addEventListener('keydown',e=>{
 })
 chatRoute()
 new ResizeObserver(()=>{if(!el('helper').hidden&&current?.lines.length)chat.scrollTop=chat.scrollHeight}).observe(chat)
-if(username&&role&&sessionStorage.demoToken){
+if(username&&role&&sessionStorage.sarvamDemoToken){
  load()
  let polling=false
  setInterval(async()=>{
@@ -286,7 +286,7 @@ jobCard.onchange=async()=>{
  hint.textContent='Reading job details…'
  try{
   const response=await fetch('/api/demo/assistant/job-card',{method:'POST',body:file,
-    headers:{'X-KaamCall-Session':sessionStorage.demoToken,'x-passcode':sessionStorage.demoCode||''}})
+    headers:{'X-KaamCall-Session':sessionStorage.sarvamDemoToken,'x-passcode':sessionStorage.sarvamDemoCode||''}})
   const result=await response.json()
   if(!response.ok)throw Error(result.detail)
   if(question.value!==original||original.length+result.text.length+1>700){

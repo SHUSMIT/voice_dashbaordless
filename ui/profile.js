@@ -1,9 +1,9 @@
 ﻿let listener,currentCall
 const statusText=text=>el('proof').textContent=text
 function loginAs(data){
- sessionStorage.demoToken=data.token
- sessionStorage.demoRole=data.role
- sessionStorage.demoUser=data.username
+ sessionStorage.sarvamDemoToken=data.token
+ sessionStorage.sarvamDemoRole=data.role
+ sessionStorage.sarvamDemoUser=data.username
  location.reload()
 }
 const loginForm=el('login')
@@ -98,9 +98,9 @@ function profileView(){
 
 const callLang=el('callLang'), speak=el('speak')
 fetch('/api/config').then(r=>r.json()).then(({languages})=>{
- for(const [code,name] of Object.entries(languages))callLang.add(new Option(name,code,false,code===(localStorage.callLang||'hi')))
+ for(const [code,name] of Object.entries(languages))callLang.add(new Option(name,code,false,code===(localStorage.sarvamCallLang||'hi')))
 })
-callLang.onchange=()=>localStorage.callLang=callLang.value
+callLang.onchange=()=>localStorage.sarvamCallLang=callLang.value
 let recording,playback
 function finishCall(socket){
  if(currentCall!==socket)return
@@ -115,7 +115,7 @@ function finishCall(socket){
 }
 function openAudio(listen){
  const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/browser-audio')
- socket.onopen=()=>socket.send(JSON.stringify({token:sessionStorage.demoToken,code:sessionStorage.demoCode,lang:callLang.value||'hi',listen}))
+ socket.onopen=()=>socket.send(JSON.stringify({token:sessionStorage.sarvamDemoToken,code:sessionStorage.sarvamDemoCode,lang:callLang.value||'hi',listen}))
  socket.onmessage=e=>{
   const m=JSON.parse(e.data)
   if(m.ping)return
@@ -205,6 +205,6 @@ el('listen').onchange=async e=>{
  }catch(err){box.checked=!box.checked;el('prefStatus').textContent=err.message}
  finally{box.disabled=false}
 }
-if(sessionStorage.demoToken)refreshProfile().then(()=>{
+if(sessionStorage.sarvamDemoToken)refreshProfile().then(()=>{
  if(!me.phone&&me.receive&&me.voiceReady)listener=openAudio(true)
 }).catch(e=>el('prefStatus').textContent=e.message)

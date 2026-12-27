@@ -12,7 +12,7 @@ The Mumbai deployment runs one systemd service under the dedicated kcsarvam acco
 | `/etc/kaam-sarvam.env` | Root-only systemd environment file |
 | `/etc/caddy/Caddyfile` | Reverse proxy and route restrictions |
 
-Use the service file in this directory. Set the hostname in the Caddy template before validation. Point `DASHBOARD_ORIGIN` and `VOICE_GATEWAY_URL` at the same public HTTPS origin with no trailing slash. Use `MODE=sim`, `HOSTED_GUESTS=true` and `PHONE_CALLBACKS=false`. Keep local and test fixture flags off. These settings disable paid outbound dispatch while allowing browser conversations and signed inbound calls. The Twilio number should use POST to `/incoming`. Twilio Verify handles SMS sign-in. Anonymous demos never require OTP.
+Use a dedicated hostname, phone number, Twilio Verify service and random APP_SECRET. On a shared Caddy server, import only the project’s site block from a separate file. Keep existing virtual hosts intact. Use the service file in this directory. Set the hostname in the Caddy template before validation. Point `DASHBOARD_ORIGIN` and `VOICE_GATEWAY_URL` at the same public HTTPS origin with no trailing slash. Use `MODE=sim`, `HOSTED_GUESTS=true` and `PHONE_CALLBACKS=false`. Keep local and test fixture flags off. These settings disable paid outbound dispatch while allowing browser conversations and signed inbound calls. The Twilio number should use POST to `/incoming`. Twilio Verify handles SMS sign-in. Anonymous demos never require OTP.
 
 ## Operational checks
 

@@ -990,6 +990,16 @@ async def dashboard_assistant(body: AssistantQuery, request: Request):
     role = DEMO_ROLES[user]
     earned = [j for j in rows if j["status"]=="Completed" and j.get("completed_at")]
     latest=body.messages[-1].lower()
+    from account_totals import metric, answer
+    lang=languages.written_language(latest)
+    try:
+        english=await sarvam.translate(BRAIN.http,latest,"en",lang) if S.sarvam_key else latest
+        query=metric(english,role,now(),body.month)
+        if query:
+            exact=answer(query,rows)
+            return {"answer":await sarvam.localize_reply(BRAIN.http,exact,lang)}
+    except (httpx.HTTPError,ValueError,KeyError):
+        raise HTTPException(503,"Translation unavailable. Please try again.")
     prior=body.messages[:-1:2 if body.dialogue else 1]
     money=r"\b(earn|earned|earnings|income|paid|payout|revenue)\b"
     followup=re.search(r"\b(missing|less|lower|breakdown|wrong|short|excluded|why|doesn.t add up|break it down)\b",latest)
@@ -1139,9 +1149,11 @@ When asked about a discrepancy, explain included and excluded amounts. On hold j
                 allowed=["accept","decline"]+([] if len(bids)>=3 else ["counter"])
             if role=="customer" and job["status"]=="Negotiating":
                 allowed=allowed+["cancel"]
+            if action=="accept" and explicit and explicit!=(bids[-1] if bids else job["pay"]):
+                return {"answer":"The stated amount differs from the current offer. Please review the price."}
             if action in allowed:
                 proposal=DemoAction(action=action,revision=len(bids),candidate=job["candidate"],
-                    amount=data.get("amount") if action=="counter" else None,
+                    amount=(explicit or data.get("amount")) if action=="counter" else None,
                     rating=data.get("rating") if action=="rate" else 0)
                 if (action!="counter" or proposal.amount) and (action!="rate" or proposal.rating):
                     result.update(job=job,proposal=proposal.model_dump())

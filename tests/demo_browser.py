@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         page.get_by_text("Requested",exact=True).wait_for()
 
         def headers(tab):
-            return {"Authorization":"Bearer "+tab.evaluate("sessionStorage.demoToken")}
+            return {"Authorization":"Bearer "+tab.evaluate("sessionStorage.sarvamDemoToken")}
 
         url = base+"/api/demo"
         job = httpx.get(url,headers=headers(customer)).json()[0]

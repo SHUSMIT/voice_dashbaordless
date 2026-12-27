@@ -182,7 +182,7 @@ const JOB = {queued:["Starting",""], calling:["Calling","warn"], booked:["Booked
 const ATT = {calling:["Ringing","live"], talking:["On the call","live"], accepted:["Accepted","good"], declined:["Declined","bad"], no_answer:["No answer","quiet"], no_decision:["Hung up","quiet"], failed:["Failed","bad"]};
 let cfg = {}, jobs = [], openId = null, detail = null, timer = null;
 let passcode = "";
-try { passcode = sessionStorage.getItem("kc_pass") || ""; } catch (e) {}
+try { passcode = sessionStorage.getItem("sarvam_kc_pass") || ""; } catch (e) {}
 
 async function api(path, opts = {}) {
   const headers = {"Content-Type":"application/json"};
@@ -276,7 +276,7 @@ function renderHistory() {
 $("go").onclick = async () => {
   $("err").textContent = ""; const btn = $("go"); btn.disabled = true;
   try {
-    passcode = $("pass").value; try { sessionStorage.setItem("kc_pass", passcode); } catch (e) {}
+    passcode = $("pass").value; try { sessionStorage.setItem("sarvam_kc_pass", passcode); } catch (e) {}
     const body = {
       title: $("title").value, trade: $("trade").value, area: $("area").value, pay: Number($("pay").value),
       when: $("when").value || "today", customer: $("customer").value, notes: $("notes").value, lang: $("lang").value,

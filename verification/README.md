@@ -1,5 +1,27 @@
 # KaamCall verification · 28 December 2026
 
+## Separate deployment and multilingual follow-up
+
+The [Sarvam application](https://sarvam.3-108-105-224.sslip.io/) has its own HTTPS hostname, inbound number, Verify service, app secret, Linux user, browser storage keys and database. The two services currently share EC2, Caddy and the Twilio parent account. Each database directory is private to its own service user. Neither service user could read the other database. The old site and phone route are active.
+
+| Test | Outcome | Scope |
+| --- | --- | --- |
+| [Conversation transcripts](cross-language.csv) | 254 passed | 121 ordered combinations of draft language and confirmation language, 55 negotiation turns, one explicit reconfirmation and 77 account checks |
+| [Dashboard API](account-api.csv) | 66 passed | Six authenticated ASGI requests per language, checked against known records with no writes or action proposals |
+| [Synthesized short commands](switch-audio.csv) | 20 first attempts and 2 repeats | 11 approvals and 11 cancellations after a different previous language. English and Tamil cancellation needed a repeat. The test harness supplied the repeat. |
+
+The 121 combinations reuse one parsed draft per source language, then fork it for 11 confirmation languages. These are transcript tests. The CSV records the original readback and the internal English confirmation. The remaining turns include translated responses. Tests check numeric values and record changes. They do not certify the naturalness or meaning of every translated word.
+
+Each provider quoted ₹750 on a ₹500 job. The customer countered at ₹625 and the provider accepted. One Marathi acceptance needed a second confirmation in Odia. Work on hold left ₹375 from an older completed job. Releasing the hold brought lifetime earnings to ₹1,000 and current month earnings to ₹625. Two ratings of 4 and 5 produced 4.5. For the separate API test, both jobs were in the current month and a different customer had ₹815 on hold.
+
+During development the model sometimes copied ₹500 instead of the spoken ₹750. One synthetic follow-up booked at ₹500. Explicit currency amounts now override a conflicting proposed counteroffer. A conflicting acceptance cannot book at the wrong stated amount. A short yes without a pending proposal triggers review. Translation falls back to the English response when numeric values change.
+
+A signed synthetic inbound request on the new hostname returned a media stream and 4,000 bytes of greeting audio. Both the old destination number and an unsigned request received HTTP 403 there. The public guest API kept competing ₹750 and ₹675 bids private, relayed a ₹625 counter to both providers, rejected a stale acceptance and allowed the customer to cancel. No public test used a real phone call or sent an SMS.
+
+Run the live checks separately with a configured Sarvam key using python -m tests.cross_language, python -m tests.account_api and python -m tests.switch_audio. The first two use disposable databases and the last synthesizes and transcribes audio.
+
+## Earlier baseline
+
 The 99 conversation cases combine **88 isolated checks on EC2** with **11 full browser voice bookings over public HTTPS and WSS**. All inputs are synthetic. The [CSV](responses.csv) contains the prompts, returned text, timings, and booking fields. An additional [11 typed requests](typed.json) check the dashboard separately.
 
 | Language | EC2 cases | Public audio | Saved task | City | When | Budget | Elapsed |
@@ -56,6 +78,6 @@ python -m tests.noncalling
 python -m tests.schedule_cases
 python -m tests.assistant_recovery
 python -m tests.language_matrix
-$env:HOSTED_ORIGIN='https://3-108-105-224.sslip.io'
+$env:HOSTED_ORIGIN='https://sarvam.3-108-105-224.sslip.io'
 python -m tests.hosted_audio
 ```

@@ -342,27 +342,40 @@ async def decide(state, text, pending_booking=None):
     quote=state.pop("quote",None)
     stage=("send counteroffer to all bidders on this job?" if state["user"]==job["customer"] else "send counteroffer?") if quote else "book this job?" if pending_booking==scope else "review offer"
     try:
-        if state.get("phone") and quote and text.lower().strip(" .!?,") in ("yes","yes please","confirm"):
+        if (state.get("phone") or state.get("original_reply")) and text.lower().strip(" .!,") in ("yes","yes please","confirm"):
             intent,amount="affirm",None
+        elif (quote or pending_booking) and text.lower().strip(" .!,")=="no" and state.get("original_reply"):
+            intent,amount="negative",None
         else:
             intent,amount=await asyncio.wait_for(negotiation_intent(text,details,stage,quote),7)
     except Exception as exc:
         logging.warning("Negotiation interpretation unavailable: %s",type(exc).__name__)
         return "I couldn't understand that. Nothing changed. "+pitch(job)
     logging.warning("Voice intent job=%s stage=%s intent=%s",job["id"],stage,intent)
+    # A model can copy the current price from the prompt. The caller's explicit
+    # currency amount takes precedence for a proposal, never for a booking.
+    explicit=stated_price(state.get("original_reply","")) or stated_price(text)
+    if explicit is not None:
+        if intent=="counter":
+            amount=explicit
+        elif intent in ("accept","affirm") and explicit!=(quote or price):
+            return "Nothing changed. "+pitch(job)
     if intent=="next" and job["status"]=="Requested" and state["user"] in main.PROVIDERS:
         other=next((j for j in await available(state["user"]) if j["id"]!=job["id"]),None)
         if not other:
             return "No other jobs right now. "+pitch(job)
         state["offer"]=other
         return pitch(other)
+    if intent in ("accept","affirm") and any(c in state.get("original_reply",text) for c in ("?","？")):
+        return "Nothing changed. "+pitch(job)
     if quote and intent in ("accept","affirm") and amount in (None,quote):
         action,amount="counter",quote
     elif intent in ("accept","affirm") and amount in (None,price) and not quote:
         if intent=="affirm" and pending_booking!=scope:
             state["confirm_booking"]=scope
             return f"Book {details}? Say yes to book, no to go back, or name another price."
-        if state.get("original_reply") and not await sarvam.clear_acceptance(main.BRAIN.http,state["original_reply"]):
+        confirmed=(pending_booking==scope and languages.command(state.get("original_reply",""))=="yes")
+        if state.get("original_reply") and not confirmed and not await sarvam.clear_acceptance(main.BRAIN.http,state["original_reply"]):
             state["confirm_booking"]=scope
             return f"Nothing booked. Please explicitly confirm you accept {details}."
         action,amount="accept",None
@@ -434,6 +447,17 @@ async def turn(state,text):
             words in ("not completed","not done","not finished","unfinished","incomplete")
             or re.fullmatch(r"(?:one|two|three|four|five|[1-5]) stars?[.!]?",text.lower().strip())):
         return await feedback_turn(state,job,text,words)
+    from account_totals import metric, answer
+    query=metric(text,main.DEMO_ROLES.get(user),main.now())
+    if query:
+        for key in ("confirm_booking","quote","work","cancel_id","account_change","account_choice"):
+            state.pop(key,None)
+        reply=answer(query,await main.account_bookings(user))
+        state["after_query"]=True
+        state["account_chat"]=(state.get("account_chat",[])+[[text,reply]])[-3:]
+        return reply
+    if state.pop("after_query",False) and yes:
+        return pitch(job) if job else "What would you like to do next?"
     if state.get("phone") and not (state.get("work") or state.get("cancel_id")):
         from voice_account import assist
         reply = await assist(state,text,words,yes or profile_agreement(words,text),describe)
@@ -574,7 +598,10 @@ def xml(response):
 
 
 async def spoken_turn(state, text, detected):
-    direct=languages.command(text) if state.get("draft") else None
+    pending=any(state.get(k) for k in ("draft","quote","work","cancel_id","confirm_booking","account_change"))
+    direct=languages.command(text) if pending else None
+    if direct=="cancel" and not state.get("draft"):
+        direct="no"
     english = direct or await sarvam.translate(main.BRAIN.http,text,"en",detected)
     if state.get("draft"):
         # Normalize only complete, standalone commands. Conditions or corrections require review.
@@ -592,7 +619,7 @@ async def spoken_turn(state, text, detected):
 def price_readback(state, localized, second=None):
     """Discard a conflicting draft before the caller can approve it."""
     draft=state.get("draft")
-    if not draft or state.get("done"):
+    if not draft or state.get("done") or state.get("after_query"):
         return True
     numbers=re.findall(r"\d+",localized.replace(",",""))
     if (second is None or second==draft.pay) and any(int(n)==draft.pay for n in numbers):
@@ -609,7 +636,7 @@ async def conversation(ws,state,media=None):
     answer = state["intro"]
     notice = state.get("offer") and state["offer"]["status"] in ("Assigned","Declined")
     for _ in range(32):
-        localized = await sarvam.translate(http,answer,lang)
+        localized = await sarvam.localize_reply(http,answer,lang)
         if not price_readback(state,localized):
             localized=await sarvam.translate(http,"Please repeat just the budget in rupees.",lang)
         if media:
@@ -640,14 +667,19 @@ async def conversation(ws,state,media=None):
             clip=base64.b64decode(msg["data"],validate=True)
             text, detected = await sarvam.transcribe(http,clip,mime,preferred=lang)
         if not text:
-            answer="I couldn't hear you. Please repeat."
+            if state.get("draft"):
+                answer=describe(state["draft"].model_dump())+". Say yes to confirm, or cancel."
+            else:
+                answer="I couldn't hear you. Please repeat."
             continue
-        if detected != "en" or len(text.split()) >= 4:
+        # Short control words can be recognized in a related language.
+        # Accept the command without switching the language of the reply.
+        if not languages.command(text) and (detected != "en" or len(text.split()) >= 4):
             lang = detected
         try:
             answer = await spoken_turn(state,text,detected)
             draft=state.get("draft")
-            if draft and not state.get("done"):
+            if draft and not state.get("done") and not state.get("after_query"):
                 # No confirmation is accepted while a second transcription is outstanding.
                 try:
                     check,_=await sarvam.transcribe(http,clip,mime,dictate=True)

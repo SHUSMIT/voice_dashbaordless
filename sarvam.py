@@ -1,6 +1,7 @@
 """Sarvam speech, decisions and translation. No telephony credentials leave this process."""
 import asyncio
 import audioop
+import httpx
 import base64
 import io
 import re
@@ -47,6 +48,19 @@ async def translate(http, text, target, source="en"):
     return result
 
 
+async def localize_reply(http, text, target):
+    """Keep the original response if translation drops or changes numeric facts."""
+    translated=await translate(http,text,target)
+    def numbers(line):
+        import unicodedata
+        normalized="".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in line)
+        normalized=re.sub(r"(?<=\d),(?=\d{2,3}(?:,|\D|$))","",normalized)
+        return sorted(re.findall(r"\d+(?:\.\d+)?",normalized))
+    if numbers(text)!=numbers(translated):
+        return text
+    return translated
+
+
 async def transcribe(http, audio, mime="audio/wav", dictate=False, preferred=None):
     ext = {"audio/wav":"wav","audio/webm":"webm","audio/ogg":"ogg","audio/mp4":"mp4"}[mime]
     async def recognize(hint=None):
@@ -56,11 +70,27 @@ async def transcribe(http, audio, mime="audio/wav", dictate=False, preferred=Non
         return await post(http,"/v2/dictate" if dictate else "/speech-to-text",
                           files={"file":("speech."+ext,audio,mime)},data=data)
     result = await recognize()
-    # Short approvals have little acoustic context. Recheck an unexpected language
-    # using the preceding turn before acting on a possible mistranscription.
+    # Respect an unambiguous language switch. A forced language hint alone
+    # must never turn an unclear reply into approval.
+    from languages import command
+    initial=(result.get("transcript") or "").strip()
     if (not dictate and preferred in LANGUAGES and language(result.get("language_code"))!=preferred
-            and len((result.get("transcript") or "").split())<=4):
-        result=await recognize(preferred)
+            and len(initial.split())<=4 and not command(initial)):
+        hinted=await recognize(preferred)
+        alternative=(hinted.get("transcript") or "").strip()
+        if command(alternative)=="cancel":
+            return alternative,preferred
+        if len(initial.split())<=3 or command(alternative)=="yes":
+            try:
+                check=await post(http,"/v2/dictate",files={"file":("speech."+ext,audio,mime)})
+            except (ValueError,httpx.HTTPError):
+                check={}
+            second=(check.get("text") or "").strip()
+            if command(second)=="cancel":
+                return second,language(check.get("language_code"))
+            if command(alternative)=="yes" and command(second)!="yes":
+                return "",preferred
+        result=hinted
         result["language_code"]=preferred
     return (result["text" if dictate else "transcript"] or "").strip(), language(result.get("language_code"))
 
