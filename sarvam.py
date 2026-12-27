@@ -22,8 +22,12 @@ def language(code):
 async def post(http, path, **kwargs):
     if not S.sarvam_key:
         raise ValueError("SARVAM_API_KEY missing")
-    reply = await http.post(S.sarvam_base + path, headers={"api-subscription-key": S.sarvam_key},
-                            timeout=15, **kwargs)
+    for delay in (1, 2, 4, None):
+        reply = await http.post(S.sarvam_base + path, headers={"api-subscription-key": S.sarvam_key},
+                                timeout=15, **kwargs)
+        if reply.status_code not in (429, 502, 503, 504) or delay is None or path.startswith("/doc-ai"):
+            break
+        await asyncio.sleep(delay)
     reply.raise_for_status()
     return reply.json()
 
@@ -43,15 +47,40 @@ async def translate(http, text, target, source="en"):
     return result
 
 
-async def transcribe(http, audio, mime="audio/wav", dictate=False):
+async def transcribe(http, audio, mime="audio/wav", dictate=False, preferred=None):
     ext = {"audio/wav":"wav","audio/webm":"webm","audio/ogg":"ogg","audio/mp4":"mp4"}[mime]
-    result = await post(http, "/v2/dictate" if dictate else "/speech-to-text",
-                        files={"file":("speech."+ext,audio,mime)},
-                        data={} if dictate else {"model":"saaras:v4","mode":"transcribe"})
+    async def recognize(hint=None):
+        data={} if dictate else {"model":"saaras:v4","mode":"transcribe"}
+        if hint:
+            data["language_code"]=hint+"-IN"
+        return await post(http,"/v2/dictate" if dictate else "/speech-to-text",
+                          files={"file":("speech."+ext,audio,mime)},data=data)
+    result = await recognize()
+    # Short approvals have little acoustic context. Recheck an unexpected language
+    # using the preceding turn before acting on a possible mistranscription.
+    if (not dictate and preferred in LANGUAGES and language(result.get("language_code"))!=preferred
+            and len((result.get("transcript") or "").split())<=4):
+        result=await recognize(preferred)
+        result["language_code"]=preferred
     return (result["text" if dictate else "transcript"] or "").strip(), language(result.get("language_code"))
 
 
+# Spell round Tamil currency values before synthesis. Numeric normalization on
+# 900 can otherwise yield a recording recognized as 9000 by both speech APIs.
+_TAMIL_HUNDREDS = ("", "நூறு", "இருநூறு", "முந்நூறு", "நானூறு", "ஐந்நூறு",
+                   "அறுநூறு", "எழுநூறு", "எண்ணூறு", "ஒன்பது நூறு")
+
+
+def spoken_money(text, lang):
+    if lang != "ta":
+        return text
+    def expand(match):
+        return _TAMIL_HUNDREDS[int(match[1] or match[2])] + (" ரூபாய்" if match[2] else "")
+    return re.sub(r"(?<![\d.,])([1-9])00(?=\s*ரூபா)|₹\s*([1-9])00(?![\d.,])",expand,text)
+
+
 async def synthesize(http, text, lang, phone=True):
+    text = spoken_money(text, lang)
     result = await post(http, "/text-to-speech", json=dict(model="bulbul:v3", speaker="shubh",
                         text=text, target_language_code=lang+"-IN", speech_sample_rate=8000 if phone else 24000,
                         output_audio_codec="mulaw" if phone else "wav"))
@@ -148,7 +177,8 @@ class Media:
                 del pcm[:-3200]
             elif quiet >= 12800 or len(pcm) >= 448000:
                 if voiced >= 1920:
-                    return await transcribe(self.http,wav(pcm))
+                    self.recording=wav(pcm)
+                    return await transcribe(self.http,self.recording,preferred=self.lang)
                 pcm.clear()
                 voiced = quiet = 0
 

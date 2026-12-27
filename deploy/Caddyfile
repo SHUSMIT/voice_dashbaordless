@@ -1,0 +1,33 @@
+{$KAAMCALL_HOST} {
+    @gateway path /health /incoming /media
+    handle @gateway {
+        reverse_proxy 127.0.0.1:8378
+    }
+    @web path / /api/config /api/demo /api/demo/* /ui/* /browser-audio
+    handle @web {
+        @foreignWrite {
+            method POST DELETE PUT PATCH
+            header Sec-Fetch-Site cross-site
+        }
+        respond @foreignWrite 403
+        header {
+            Cache-Control "no-store"
+            X-Content-Type-Options "nosniff"
+            X-Frame-Options "DENY"
+            Referrer-Policy "no-referrer"
+        }
+        request_body {
+            max_size 2MB
+        }
+        reverse_proxy 127.0.0.1:8018 {
+            header_up -Authorization
+        }
+    }
+    handle {
+        respond 404
+    }
+}
+
+admin.{$KAAMCALL_HOST} {
+    redir https://{$KAAMCALL_HOST}{uri} 302
+}

@@ -4,6 +4,12 @@
 
 A customer can describe a repair in Hindi, negotiate in Tamil and review the final price in rupees. A provider can hear the offer, quote a price, accept work and check earnings. Both sides see the same booking. A customer can report incomplete work and release the hold after the repair.
 
+## [Try the hosted demo](https://3-108-105-224.sslip.io/)
+
+Choose Meera to post a job. Open the same URL in another tab of the same browser to answer as Arjun or Kavya. Each browser has its own demo workspace. Voice and chat use live Sarvam APIs. Use fictional information. No phone sign-in is required for demo roles.
+
+See [EC2 deployment notes](deploy/README.md) for the production route layout and rollback steps.
+
 ## Run locally
 
 Use Python 3.11–3.13. From PowerShell in the project directory, run the following commands.

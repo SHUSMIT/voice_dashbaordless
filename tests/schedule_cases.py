@@ -20,3 +20,9 @@ assert stated_price("₹400 or ₹600") is None
 assert stated_price("May 4 at 5 pm") is None
 assert stated_price("₹100.50") is None
 print("PASS explicit INR amounts")
+
+from sarvam import spoken_money
+assert spoken_money("900 ரூபாய்","ta")=="ஒன்பது நூறு ரூபாய்"
+assert spoken_money("₹9000","ta")=="₹9000"
+assert spoken_money("1,900 ரூபாய்","ta")=="1,900 ரூபாய்"
+assert spoken_money("900 rupees","en")=="900 rupees"

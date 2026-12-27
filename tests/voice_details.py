@@ -21,6 +21,12 @@ async def check():
         draft = state["draft"]
         assert (draft.title, draft.area, draft.scheduled, draft.pay) == (
             "Clean room", "New York", "27th evening", 20)
+    assert voice.price_readback(state,"20 rupees",20)
+    assert not voice.price_readback(state,"200 rupees")
+    assert not state["draft"] and "pay" not in state["slots"]
+    state.update(draft=draft,slots={"pay":20})
+    assert not voice.price_readback(state,"20 rupees",200)
+    assert not state["draft"]
     print("PASS partial details, empty extraction and price correction")
 
 

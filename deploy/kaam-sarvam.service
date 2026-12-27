@@ -1,0 +1,25 @@
+[Unit]
+Description=KaamCall Sarvam web and phone gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=kcsarvam
+Group=kcsarvam
+WorkingDirectory=/opt/kaam-sarvam/app
+EnvironmentFile=/etc/kaam-sarvam.env
+Environment=DB_PATH=/var/lib/kaam-sarvam/kaamcall-in.db
+Environment=WEB_PORT=8018 VOICE_PORT=8378
+StateDirectory=kaam-sarvam
+StateDirectoryMode=0700
+ExecStart=/opt/kaam-sarvam/venv/bin/python -B -u live_server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

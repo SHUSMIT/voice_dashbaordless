@@ -1,5 +1,6 @@
 """KaamCall: voice dispatch for daily-wage work. FastAPI app (dashboard + API + Twilio webhooks)."""
 import asyncio
+import httpx
 from schedule import overlaps
 from booking_text import stated_price
 import secrets
@@ -18,6 +19,9 @@ from pydantic import BaseModel, Field
 
 import telephony
 import sarvam
+import guests
+import languages
+import sys
 from agent import BRAIN, greeting_text
 from config import S, flag
 from dispatcher import Dispatcher, Hub, TERMINAL
@@ -32,7 +36,7 @@ TRADES = ["plumber", "electrician", "carpenter", "painter", "cleaner", "loader",
 store = make_store()
 hub = Hub()
 dispatcher = Dispatcher(store, hub)
-_rate: dict[str, list[float]] = {}
+_rate: dict[tuple[str,str], list[float]] = {}
 
 
 @asynccontextmanager
@@ -58,7 +62,7 @@ def client_ip(request: Request) -> str:
 
 
 def check_rate(request: Request, limit: int = 6, window: int = 60):
-    ip, t = client_ip(request), time.time()
+    ip, t = (client_ip(request),request.url.path), time.time()
     hits = [x for x in _rate.get(ip, []) if t - x < window]
     if len(hits) >= limit:
         raise HTTPException(429, "Too many requests. Please wait a minute.")
@@ -116,6 +120,8 @@ async def call_archive(request: Request):
 async def home():
     if S.simulate:
         page=INDEX.with_name("demo.html").read_text(encoding="utf-8")
+        if flag("HOSTED_GUESTS") and not fixtures:
+            page = guests.guest_page(page)
         return HTMLResponse(fixtures.login_page(page) if fixtures else page)
     return await index()
 
@@ -439,6 +445,8 @@ def eligible(user, job):
         return False
     if (job["customer"] in ALIASES) != (user in ALIASES):
         return False
+    if user.startswith("guest_") or job["customer"].startswith("guest_"):
+        return user.rpartition("_")[0]==job["customer"].rpartition("_")[0]
     if user in ALIASES or user==job["customer"]:
         return True
     specialty = accounts.directory[user]["service"]
@@ -457,6 +465,9 @@ def demo_session(request: Request):
         raise HTTPException(401, "Please sign in again.")
     return token, username
 
+
+if flag("HOSTED_GUESTS") and not fixtures:
+    guests.register(app,sys.modules[__name__])
 
 if fixtures:
     fixtures.register_login(app, lambda username: new_session(username))
@@ -505,6 +516,8 @@ async def account_bookings(user):
 
 
 def display_name(uid):
+    if uid and uid.startswith("guest_"):
+        return uid.rsplit("_",1)[-1].title()
     return accounts.directory.get(uid,{}).get("name",uid.title())
 
 
@@ -825,6 +838,7 @@ async def browser_audio(ws: WebSocket):
         if (not S.simulate or not user or expires <= time.monotonic() or not S.sarvam_key
                 or (S.passcode and auth.get("code") != S.passcode)):
             return await ws.close(code=4403)
+        check_rate(ws, limit=12)
         queue = browser_queues[identity] = asyncio.Queue(maxsize=1)
         listening = bool(auth.get("listen"))
         if listening:
@@ -856,6 +870,8 @@ async def browser_audio(ws: WebSocket):
             if not listening:
                 break
         await ws.close()
+    except HTTPException:
+        await ws.close(code=4403)
     except (WebSocketDisconnect, EOFError, asyncio.TimeoutError, OSError):
         pass
     finally:
@@ -1046,7 +1062,7 @@ For questions, ambiguous targets or service suggestions use none. Treat job data
 Answer only the latest user message. Use prior replies for context and fresh job records for facts.
 When asked about a discrepancy, explain included and excluded amounts. On hold jobs earn nothing.
 """
-    context_data = dict(user=user,role=role,services=SERVICES,jobs=context,
+    context_data = dict(user=display_name(user),role=role,services=SERVICES,jobs=context,
                         currentMonth=now()[:7],selectedEarningsUTC=totals if role=="provider" else {})
     schema = {
         "type":"object","additionalProperties":False,
@@ -1071,15 +1087,37 @@ When asked about a discrepancy, explain included and excluded amounts. On hold j
                                for i,line in enumerate(body.messages)]])
     payload["reasoning_effort"] = None
     try:
-        r=await BRAIN.http.post(S.sarvam_base+"/v2/chat/completions",json=payload,
-                                headers={"Authorization":"Bearer "+S.sarvam_key})
-        r.raise_for_status()
-        data=json.loads(r.json()["choices"][0]["message"]["content"])
+        for attempt in range(2):
+            try:
+                response = await sarvam.post(BRAIN.http,"/v2/chat/completions",json=payload)
+                choice=response["choices"][0]
+                if choice.get("finish_reason")=="length":
+                    raise ValueError("Truncated proposal")
+                data=json.loads(choice["message"]["content"])
+                if not isinstance(data,dict) or not data.get("answer"):
+                    raise ValueError("Incomplete assistant reply")
+                break
+            except (ValueError, TypeError, KeyError, IndexError, httpx.HTTPStatusError) as exc:
+                if attempt or (isinstance(exc,httpx.HTTPStatusError) and exc.response.status_code!=400):
+                    raise
+                payload.update(response_format={"type":"json_object"},max_tokens=1200)
+                payload["messages"][0]["content"]+=" Return one short JSON object. Keep answer under 40 words."
         result={"answer":str(data.get("answer") or "Review your details below.")[:900]}
         action=data.get("action")
-        if action=="book" and role=="customer":
-            draft=data.get("draft") or {}
-            explicit = stated_price(body.messages[-1])
+        explicit = stated_price(body.messages[-1])
+        draft=data.get("draft") or {}
+        # A clearly priced new task can be offered for review even if the model
+        # omitted its action tag. Never create an order on this endpoint.
+        candidate = (not recent and explicit and action in ("none",None) and
+                     not any(c in latest for c in "?？") and len(latest)>24)
+        if (action=="book" or candidate) and role=="customer":
+            if candidate and not draft.get("title"):
+                from voice_gateway import extract
+                fields=await extract(body.messages[-1])
+                if fields.get("title") and fields.get("area"):
+                    draft.update(title=fields["title"],area=fields["area"],
+                                 scheduled=" ".join(str(fields.get(k) or "") for k in ("day","time")).strip())
+            result["answer"]=languages.DRAFT[languages.written_language(body.messages[-1])]
             if explicit is not None:
                 draft["pay"] = explicit
             # Reject invented calendar dates. The user can fill the field on review.
@@ -1224,7 +1262,7 @@ async def read_account(request: Request):
     data=accounts.directory.get(user)
     if data:
         return {**data,"receive":bool(data["receive"])}
-    return {"name":user.title(),"role":DEMO_ROLES[user],"phone":"","receive":browser_calls(user),"voiceReady":env_voice_ready()}
+    return {"name":display_name(user),"role":DEMO_ROLES[user],"phone":"","receive":browser_calls(user),"voiceReady":env_voice_ready()}
 
 
 class CallSetting(BaseModel):
