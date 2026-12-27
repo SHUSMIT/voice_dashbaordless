@@ -80,6 +80,17 @@ async def test(base,lang):
                     assert data[:4]==b"RIFF" and len(data)>2000
                     if i==1 and not re.search(rf"(?<!\d){pay}(?!\d)",digits(msg["text"]).replace(",","")):
                         break
+                    if i==1 and lang=="pa" and not re.search("ਪੱਖ|ਫੈਨ|ਫ਼ੈਨ|fan",msg["text"],re.I):
+                        result["error"]="fan missing in Punjabi readback"
+                        break
+                    if i==2 and lang=="pa" and not msg.get("done") and re.search(
+                            r"(?<!\d)600(?!\d)",digits(msg["text"])) and re.search("ਪੱਖ|ਫੈਨ|ਫ਼ੈਨ|fan",msg["text"],re.I):
+                        result["clarification"]=msg["text"]
+                        retry=await sarvam.synthesize(client,"Yes, confirm.","en",False)
+                        await ws.send(json.dumps(dict(mime="audio/wav",data=base64.b64encode(retry).decode())))
+                        msg=await read()
+                        result["reply"]=msg["text"]
+                        assert base64.b64decode(msg["audio"])[:4]==b"RIFF"
                     if i<2:
                         await ws.send(json.dumps(dict(mime="audio/wav",data=base64.b64encode(clips[i]).decode())))
             jobs=(await client.get(base+"/api/demo",headers=headers)).raise_for_status().json()

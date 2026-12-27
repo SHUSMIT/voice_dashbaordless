@@ -20,6 +20,14 @@ A signed synthetic inbound request on the new hostname returned a media stream a
 
 Run the live checks separately with a configured Sarvam key using python -m tests.cross_language, python -m tests.account_api and python -m tests.switch_audio. The first two use disposable databases and the last synthesizes and transcribes audio.
 
+### Hosted audio after separation
+
+The [35 public browser voice attempts](hosted-replays.json) include every run after the split, including development failures. **28 passed, 7 failed.** The most recent attempt for each language passed. These were repeated synthetic samples across successive releases. The 11 languages did not all pass together on the first run.
+
+Two bookings had correct fields but a reply in the wrong script. Short commands now preserve the conversation language. Two Punjabi attempts needed clarification and the original two-turn harness stopped. One Punjabi run saved a bath instead of a fan repair. The harness cancelled that job. A new guard asks again if a fan or door mentioned in either transcript is missing in the draft. Both recognizers can still make the same mistake. Two further runs stopped before approval because the test did not recognize the Punjabi loanword ਫੈਨ. The test now recognizes both ਫੈਨ and ਪੱਖਾ. Both final Punjabi runs passed, including a repeated readback confirmed in English.
+
+The test verifies text, audio delivery, script, job type, city, schedule, price and booking state. It does not independently listen to or assess every synthesized word. All public bookings were guest tests with cleanup. The 19 non-dialing suites passed across runs, including a separate successful smoke test after handling a missing secondary transcription endpoint.
+
 ## Earlier baseline
 
 The 99 conversation cases combine **88 isolated checks on EC2** with **11 full browser voice bookings over public HTTPS and WSS**. All inputs are synthetic. The [CSV](responses.csv) contains the prompts, returned text, timings, and booking fields. An additional [11 typed requests](typed.json) check the dashboard separately.

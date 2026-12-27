@@ -1,0 +1,608 @@
+[
+  {
+    "run": "live",
+    "language": "en",
+    "scenario": "hosted voice booking",
+    "input": "I need someone to clean my kitchen in Mumbai on Monday at 9 AM for 900 rupees.",
+    "passed": true,
+    "greeting": "Hi Meera, this is KaamCall. What service, city, time and budget?",
+    "readback": "clean kitchen in Mumbai, Monday 9 a.m., for 900 rupees. Say yes to confirm.",
+    "reply": "Request saved. Your job is now open to providers.",
+    "booking": {
+      "pay": 900,
+      "title": "clean kitchen",
+      "area": "Mumbai",
+      "scheduled": "Monday 9 a.m.",
+      "status": "Requested"
+    },
+    "seconds": 4.74
+  },
+  {
+    "run": "live",
+    "language": "hi",
+    "scenario": "hosted voice booking",
+    "input": "कल सुबह 10 बजे जयपुर में पंखा ठीक करवाना है। बजट 600 रुपये है।",
+    "passed": true,
+    "greeting": "नमस्ते मीरा, यह कामकॉल है। कौन सी सेवा, शहर, समय और बजट?",
+    "readback": "जयपुर में पंखा ठीक करने की ज़रूरत है, कल सुबह 10 बजे, 600 रुपये में। पुष्टि करने के लिए हाँ कहो।",
+    "reply": "अनुरोध सहेजा गया। आपका काम अब प्रदाताओं के लिए खुला है।",
+    "booking": {
+      "pay": 600,
+      "title": "The fan needs to be fixed",
+      "area": "Jaipur",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 7.4
+  },
+  {
+    "run": "live",
+    "language": "bn",
+    "scenario": "hosted voice booking",
+    "input": "শুক্রবার সকাল 9 টায় কলকাতায় ঘর পরিষ্কার করতে হবে। বাজেট 800 টাকা।",
+    "passed": true,
+    "greeting": "হাই মীরা, এটা কামকল। কী সার্ভিস, শহর, সময় এবং বাজেট?",
+    "readback": "কলকাতায় শুক্রবার সকাল 9টায় ঘর পরিষ্কার, 800 টাকার বিনিময়ে। নিশ্চিত করতে হ্যাঁ বলুন।",
+    "reply": "অনুরোধটি সংরক্ষিত হয়েছে। আপনার কাজটি এখন সরবরাহকারীদের জন্য উন্মুক্ত।",
+    "booking": {
+      "pay": 800,
+      "title": "House cleaning",
+      "area": "Kolkata",
+      "scheduled": "Friday 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.31
+  },
+  {
+    "run": "live",
+    "language": "gu",
+    "scenario": "hosted voice booking",
+    "input": "કાલે સવારે 10 વાગ્યે અમદાવાદમાં દરવાજો ઠીક કરાવવો છે. બજેટ 700 રૂપિયા છે.",
+    "passed": false,
+    "greeting": "હાય મીરા, આ કામકોલ છે. કઈ સેવા, શહેર, સમય અને બજેટ?",
+    "readback": "અમદાવાદમાં દરવાજો 700 રૂપિયામાં કાલે સવારે 10 વાગ્યે ઠીક કરાવો. ખાતરી કરવા માટે હા કહો.",
+    "reply": "ਬੇਨਤੀ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਗਈ। ਤੁਹਾਡਾ ਕੰਮ ਹੁਣ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ।",
+    "booking": {
+      "pay": 700,
+      "title": "Get the door fixed",
+      "area": "Ahmedabad",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "error": "reply script",
+    "seconds": 8.91
+  },
+  {
+    "run": "live",
+    "language": "kn",
+    "scenario": "hosted voice booking",
+    "input": "ನಾಳೆ ಬೆಳಿಗ್ಗೆ 9 ಗಂಟೆಗೆ ಬೆಂಗಳೂರಿನಲ್ಲಿ ಮನೆ ಸ್ವಚ್ಛಗೊಳಿಸಬೇಕು. ಬಜೆಟ್ 800 ರೂಪಾಯಿ.",
+    "passed": true,
+    "greeting": "ನಮಸ್ಕಾರ ಮೀರಾ, ಇದು ಕಾಮ್‌ಕಾಲ್. ಯಾವ ಸೇವೆ, ನಗರ, ಸಮಯ ಮತ್ತು ಬಜೆಟ್?",
+    "readback": "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಮನೆಯನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಬೇಕಾಗಿದೆ, ನಾಳೆ ಬೆಳಿಗ್ಗೆ 9 ಗಂಟೆಗೆ, 800 ರೂಪಾಯಿಗಳಿಗೆ. ದೃಢೀಕರಿಸಲು ಹೌದು ಎಂದು ಹೇಳಿ.",
+    "reply": "ವಿನಂತಿಯನ್ನು ಉಳಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಕೆಲಸವು ಈಗ ಪೂರೈಕೆದಾರರಿಗೆ ತೆರೆದಿರುತ್ತದೆ.",
+    "booking": {
+      "pay": 800,
+      "title": "house needs to be cleaned",
+      "area": "Bangalore",
+      "scheduled": "Tomorrow 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.93
+  },
+  {
+    "run": "live",
+    "language": "ml",
+    "scenario": "hosted voice booking",
+    "input": "നാളെ രാവിലെ 10 മണിക്ക് കൊച്ചിയിൽ ഫാൻ നന്നാക്കണം. ബജറ്റ് 600 രൂപയാണ്.",
+    "passed": true,
+    "greeting": "ഹായ് മീരാ, ഇത് കാംകോൾ ആണ്. ഏത് സർവീസ്, ഏത് സിറ്റി, സമയം, ബഡ്ജറ്റ്?",
+    "readback": "കൊച്ചിയിൽ നാളെ രാവിലെ 10 മണിക്ക് ഫാൻ നന്നാക്കണം, 600 രൂപയാണ് ചിലവ്. ഉറപ്പിക്കാനായി സമ്മതം പറയുക.",
+    "reply": "അപേക്ഷ സംരക്ഷിച്ചു. നിങ്ങളുടെ ജോലി ഇപ്പോൾ ദാതാക്കൾക്കായി തുറന്നിരിക്കുന്നു.",
+    "booking": {
+      "pay": 600,
+      "title": "The fan needs to be repaired",
+      "area": "Kochi",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 7.93
+  },
+  {
+    "run": "live",
+    "language": "mr",
+    "scenario": "hosted voice booking",
+    "input": "उद्या सकाळी 9 वाजता पुण्यात घर रंगवायचे आहे. बजेट 3000 रुपये आहे.",
+    "passed": true,
+    "greeting": "हाय मीरा, हे कामकॉल आहे. कोणती सेवा, शहर, वेळ आणि बजेट?",
+    "readback": "पुण्यात उद्या सकाळी 9 वाजता 3000 रुपयांमध्ये घराला रंगवा. होकार देण्यासाठी हो म्हणा.",
+    "reply": "विनंती जतन केली आहे. तुमचे काम आता पुरवठादारांसाठी खुले आहे.",
+    "booking": {
+      "pay": 3000,
+      "title": "paint the house",
+      "area": "Pune",
+      "scheduled": "tomorrow 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 7.18
+  },
+  {
+    "run": "live",
+    "language": "od",
+    "scenario": "hosted voice booking",
+    "input": "ଆସନ୍ତାକାଲି ସକାଳ 9 ଟାରେ ଭୁବନେଶ୍ୱରରେ ଘର ସଫା କରିବାକୁ ହେବ। ବଜେଟ୍ 800 ଟଙ୍କା।",
+    "passed": true,
+    "greeting": "ନମସ୍କାର ମୀରା, ଏହା କାମକଲ୍। କେଉଁ ସେବା, ସହର, ସମୟ ଏବଂ ବଜେଟ୍?",
+    "readback": "ଭୁବନେଶ୍ୱରରେ ଘର ସଫା କରିବା, ଆସନ୍ତାକାଲି ସକାଳ 9ଟାରେ, 800 ଟଙ୍କାରେ। ନିଶ୍ଚିତ କରିବା ପାଇଁ ହଁ କୁହନ୍ତୁ।",
+    "reply": "ଅନୁରୋଧ ସେଭ୍ ହୋଇଗଲା। ତୁମର କାମ ଏବେ ପ୍ରୋଭାଇଡର୍ମାନଙ୍କ ପାଇଁ ଖୋଲା ଅଛି।",
+    "booking": {
+      "pay": 800,
+      "title": "clean the house",
+      "area": "Bhubaneswar",
+      "scheduled": "Tomorrow 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.96
+  },
+  {
+    "run": "live",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": false,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "अनुरोध सहेजा गया। आपका काम अब प्रदाताओं के लिए खुला है।",
+    "booking": {
+      "pay": 600,
+      "title": "Get the fan fixed",
+      "area": "Amritsar",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "error": "reply script",
+    "seconds": 8.42
+  },
+  {
+    "run": "live",
+    "language": "ta",
+    "scenario": "hosted voice booking",
+    "input": "நாளை காலை 9 மணிக்கு சென்னையில் வீட்டை சுத்தம் செய்ய வேண்டும். பட்ஜெட் 900 ரூபாய்.",
+    "passed": true,
+    "greeting": "ஹாய் மீரா, இது காம் கால். என்ன சேவை, நகரம், நேரம் மற்றும் பட்ஜெட்?",
+    "readback": "சென்னையில் நாளை காலை 9 மணிக்கு வீட்டை சுத்தம் செய், 900 ரூபாய்க்கு. உறுதிப்படுத்த ஆம் என்று சொல்.",
+    "reply": "வேண்டுகோள் சேமிக்கப்பட்டது. உங்களுடைய வேலை இப்போது வழங்குநர்களுக்குத் திறக்கப்பட்டுள்ளது.",
+    "booking": {
+      "pay": 900,
+      "title": "Clean the house",
+      "area": "Chennai",
+      "scheduled": "Tomorrow 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.13
+  },
+  {
+    "run": "live",
+    "language": "te",
+    "scenario": "hosted voice booking",
+    "input": "రేపు ఉదయం 10 గంటలకు హైదరాబాద్‌లో తలుపు బాగు చేయాలి. బడ్జెట్ 700 రూపాయలు.",
+    "passed": true,
+    "greeting": "హాయ్ మీరా, ఇది కామ్‌కాల్. ఏ సేవ, నగరం, సమయం మరియు బడ్జెట్?",
+    "readback": "హైదరాబాద్‌లో రేపు ఉదయం 10 గంటలకు 700 రూపాయలకు తలుపును రిపేరు చేయాలి. నిర్ధారించడానికి అవును అని చెప్పండి.",
+    "reply": "అభ్యర్థన భద్రపరచబడింది. మీ పని ఇప్పుడు ప్రొవైడర్లకు అందుబాటులో ఉంది.",
+    "booking": {
+      "pay": 700,
+      "title": "The door needs to be repaired",
+      "area": "Hyderabad",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 10.66
+  },
+  {
+    "run": "final",
+    "language": "gu",
+    "scenario": "hosted voice booking",
+    "input": "કાલે સવારે 10 વાગ્યે અમદાવાદમાં દરવાજો ઠીક કરાવવો છે. બજેટ 700 રૂપિયા છે.",
+    "passed": true,
+    "greeting": "હાય મીરા, આ કામકોલ છે. કઈ સેવા, શહેર, સમય અને બજેટ?",
+    "readback": "અમદાવાદમાં દરવાજો 700 રૂપિયામાં કાલે સવારે 10 વાગ્યે ઠીક કરાવો. ખાતરી કરવા માટે હા કહો.",
+    "reply": "વિનંતી સાચવવામાં આવી. તમારી નોકરી હવે પ્રદાતાઓ માટે ખુલ્લી છે.",
+    "booking": {
+      "pay": 700,
+      "title": "Get the door fixed",
+      "area": "Ahmedabad",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.6
+  },
+  {
+    "run": "final",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": false,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "ਕਿਰਪਾ ਕਰਕੇ ਸਿਰਫ਼ ਬਜਟ ਨੂੰ ਰੁਪਏ ਵਿੱਚ ਦੁਹਰਾਓ।",
+    "seconds": 8.58
+  },
+  {
+    "run": "final",
+    "language": "en",
+    "scenario": "hosted voice booking",
+    "input": "I need someone to clean my kitchen in Mumbai on Monday at 9 AM for 900 rupees.",
+    "passed": true,
+    "greeting": "Hi Meera, this is KaamCall. What service, city, time and budget?",
+    "readback": "clean kitchen in Mumbai, Monday 9 a.m., for 900 rupees. Say yes to confirm.",
+    "reply": "Request saved. Your job is now open to providers.",
+    "booking": {
+      "pay": 900,
+      "title": "clean kitchen",
+      "area": "Mumbai",
+      "scheduled": "Monday 9 a.m.",
+      "status": "Requested"
+    },
+    "seconds": 4.55
+  },
+  {
+    "run": "final",
+    "language": "hi",
+    "scenario": "hosted voice booking",
+    "input": "कल सुबह 10 बजे जयपुर में पंखा ठीक करवाना है। बजट 600 रुपये है।",
+    "passed": true,
+    "greeting": "नमस्ते मीरा, यह कामकॉल है। कौन सी सेवा, शहर, समय और बजट?",
+    "readback": "जयपुर में पंखा ठीक करने की ज़रूरत है, कल सुबह 10 बजे, 600 रुपये में। पुष्टि करने के लिए हाँ कहो।",
+    "reply": "अनुरोध सहेजा गया। आपका काम अब प्रदाताओं के लिए खुला है।",
+    "booking": {
+      "pay": 600,
+      "title": "The fan needs to be fixed",
+      "area": "Jaipur",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 7.12
+  },
+  {
+    "run": "final",
+    "language": "bn",
+    "scenario": "hosted voice booking",
+    "input": "শুক্রবার সকাল 9 টায় কলকাতায় ঘর পরিষ্কার করতে হবে। বাজেট 800 টাকা।",
+    "passed": true,
+    "greeting": "হাই মীরা, এটা কামকল। কী সার্ভিস, শহর, সময় এবং বাজেট?",
+    "readback": "কলকাতায় শুক্রবার সকাল 9টায় ঘর পরিষ্কার, 800 টাকার বিনিময়ে। নিশ্চিত করতে হ্যাঁ বলুন।",
+    "reply": "অনুরোধটি সংরক্ষিত হয়েছে। আপনার কাজটি এখন সরবরাহকারীদের জন্য উন্মুক্ত।",
+    "booking": {
+      "pay": 800,
+      "title": "House cleaning",
+      "area": "Kolkata",
+      "scheduled": "Friday 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.23
+  },
+  {
+    "run": "final",
+    "language": "kn",
+    "scenario": "hosted voice booking",
+    "input": "ನಾಳೆ ಬೆಳಿಗ್ಗೆ 9 ಗಂಟೆಗೆ ಬೆಂಗಳೂರಿನಲ್ಲಿ ಮನೆ ಸ್ವಚ್ಛಗೊಳಿಸಬೇಕು. ಬಜೆಟ್ 800 ರೂಪಾಯಿ.",
+    "passed": true,
+    "greeting": "ನಮಸ್ಕಾರ ಮೀರಾ, ಇದು ಕಾಮ್‌ಕಾಲ್. ಯಾವ ಸೇವೆ, ನಗರ, ಸಮಯ ಮತ್ತು ಬಜೆಟ್?",
+    "readback": "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಮನೆಯನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಬೇಕಾಗಿದೆ, ನಾಳೆ ಬೆಳಿಗ್ಗೆ 9 ಗಂಟೆಗೆ, 800 ರೂಪಾಯಿಗಳಿಗೆ. ದೃಢೀಕರಿಸಲು ಹೌದು ಎಂದು ಹೇಳಿ.",
+    "reply": "ವಿನಂತಿಯನ್ನು ಉಳಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಕೆಲಸವು ಈಗ ಪೂರೈಕೆದಾರರಿಗೆ ತೆರೆದಿರುತ್ತದೆ.",
+    "booking": {
+      "pay": 800,
+      "title": "house needs to be cleaned",
+      "area": "Bangalore",
+      "scheduled": "Tomorrow 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.88
+  },
+  {
+    "run": "final",
+    "language": "ml",
+    "scenario": "hosted voice booking",
+    "input": "നാളെ രാവിലെ 10 മണിക്ക് കൊച്ചിയിൽ ഫാൻ നന്നാക്കണം. ബജറ്റ് 600 രൂപയാണ്.",
+    "passed": true,
+    "greeting": "ഹായ് മീരാ, ഇത് കാംകോൾ ആണ്. ഏത് സർവീസ്, ഏത് സിറ്റി, സമയം, ബഡ്ജറ്റ്?",
+    "readback": "കൊച്ചിയിൽ നാളെ രാവിലെ 10 മണിക്ക് ഫാൻ നന്നാക്കണം, 600 രൂപയാണ് ചിലവ്. ഉറപ്പിക്കാനായി സമ്മതം പറയുക.",
+    "reply": "അപേക്ഷ സംരക്ഷിച്ചു. നിങ്ങളുടെ ജോലി ഇപ്പോൾ സേവനദാതാക്കൾക്കായി തുറന്നിരിക്കുന്നു.",
+    "booking": {
+      "pay": 600,
+      "title": "The fan needs to be repaired",
+      "area": "Kochi",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 7.96
+  },
+  {
+    "run": "final",
+    "language": "mr",
+    "scenario": "hosted voice booking",
+    "input": "उद्या सकाळी 9 वाजता पुण्यात घर रंगवायचे आहे. बजेट 3000 रुपये आहे.",
+    "passed": true,
+    "greeting": "हाय मीरा, हे कामकॉल आहे. कोणती सेवा, शहर, वेळ आणि बजेट?",
+    "readback": "पुण्यात उद्या सकाळी 9 वाजता 3000 रुपयांमध्ये घराला रंगवा. होकार देण्यासाठी हो म्हणा.",
+    "reply": "विनंती जतन केली आहे. तुमची नोकरी आता पुरवठादारांसाठी खुली आहे.",
+    "booking": {
+      "pay": 3000,
+      "title": "paint the house",
+      "area": "Pune",
+      "scheduled": "tomorrow 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 7.52
+  },
+  {
+    "run": "final",
+    "language": "od",
+    "scenario": "hosted voice booking",
+    "input": "ଆସନ୍ତାକାଲି ସକାଳ 9 ଟାରେ ଭୁବନେଶ୍ୱରରେ ଘର ସଫା କରିବାକୁ ହେବ। ବଜେଟ୍ 800 ଟଙ୍କା।",
+    "passed": true,
+    "greeting": "ନମସ୍କାର ମୀରା, ଏହା କାମକଲ୍। କେଉଁ ସେବା, ସହର, ସମୟ ଏବଂ ବଜେଟ୍?",
+    "readback": "ଭୁବନେଶ୍ୱରରେ ଘର ସଫା କରିବା, ଆସନ୍ତାକାଲି ସକାଳ 9ଟାରେ, 800 ଟଙ୍କାରେ। ନିଶ୍ଚିତ କରିବା ପାଇଁ ହଁ କୁହନ୍ତୁ।",
+    "reply": "ଅନୁରୋଧ ସେଭ୍ ହୋଇଗଲା। ତୁମର କାମ ଏବେ ପ୍ରୋଭାଇଡର୍ମାନଙ୍କ ପାଇଁ ଖୋଲା ଅଛି।",
+    "booking": {
+      "pay": 800,
+      "title": "clean the house",
+      "area": "Bhubaneswar",
+      "scheduled": "Tomorrow 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 9.02
+  },
+  {
+    "run": "final",
+    "language": "ta",
+    "scenario": "hosted voice booking",
+    "input": "நாளை காலை 9 மணிக்கு சென்னையில் வீட்டை சுத்தம் செய்ய வேண்டும். பட்ஜெட் 900 ரூபாய்.",
+    "passed": true,
+    "greeting": "ஹாய் மீரா, இது காம்கால். என்ன சேவை, நகரம், நேரம் மற்றும் பட்ஜெட்?",
+    "readback": "சென்னையில் நாளை காலை 9 மணிக்கு வீட்டை சுத்தம் செய், 900 ரூபாய்க்கு. உறுதிப்படுத்த ஆம் என்று சொல்.",
+    "reply": "வேண்டுகோள் சேமிக்கப்பட்டது. உங்களுடைய வேலை இப்போது வழங்குநர்களுக்குத் திறக்கப்பட்டுள்ளது.",
+    "booking": {
+      "pay": 900,
+      "title": "Clean the house",
+      "area": "Chennai",
+      "scheduled": "Tomorrow 9 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.11
+  },
+  {
+    "run": "final",
+    "language": "te",
+    "scenario": "hosted voice booking",
+    "input": "రేపు ఉదయం 10 గంటలకు హైదరాబాద్‌లో తలుపు బాగు చేయాలి. బడ్జెట్ 700 రూపాయలు.",
+    "passed": true,
+    "greeting": "హాయ్ మీరా, ఇది కామ్‌కాల్. ఏ సేవ, నగరం, సమయం మరియు బడ్జెట్?",
+    "readback": "హైదరాబాద్‌లో రేపు ఉదయం 10 గంటలకు 700 రూపాయలకు తలుపును రిపేరు చేయాలి. నిర్ధారించడానికి అవును అని చెప్పండి.",
+    "reply": "అభ్యర్థన భద్రపరచబడింది. మీ పని ఇప్పుడు ప్రొవైడర్లకు అందుబాటులో ఉంది.",
+    "booking": {
+      "pay": 700,
+      "title": "The door needs to be repaired",
+      "area": "Hyderabad",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.66
+  },
+  {
+    "run": "pa",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": true,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "ਬੇਨਤੀ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਗਈ। ਤੁਹਾਡਾ ਕੰਮ ਹੁਣ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ।",
+    "booking": {
+      "pay": 600,
+      "title": "Get the fan fixed",
+      "area": "Amritsar",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.46
+  },
+  {
+    "run": "pa",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": false,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ 600 ਰੁਪਏ ਵਿੱਚ ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਇਸ਼ਨਾਨ ਕਰਵਾ ਲਵੋ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "ਬੇਨਤੀ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਗਈ। ਤੁਹਾਡਾ ਕੰਮ ਹੁਣ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ।",
+    "booking": {
+      "pay": 600,
+      "title": "get a bath done",
+      "area": "Amritsar",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "error": "task",
+    "seconds": 8.14
+  },
+  {
+    "run": "items",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": false,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਫੈਨ ਠੀਕ ਕਰਵਾਓ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "error": "fan missing in Punjabi readback",
+    "seconds": 6.96
+  },
+  {
+    "run": "items",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": true,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "ਬੇਨਤੀ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਗਈ। ਤੁਹਾਡਾ ਕੰਮ ਹੁਣ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ।",
+    "booking": {
+      "pay": 600,
+      "title": "Get the fan fixed",
+      "area": "Amritsar",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.23
+  },
+  {
+    "run": "items",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": false,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਫੈਨ ਠੀਕ ਕਰਵਾਓ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "error": "fan missing in Punjabi readback",
+    "seconds": 6.79
+  },
+  {
+    "run": "items",
+    "language": "gu",
+    "scenario": "hosted voice booking",
+    "input": "કાલે સવારે 10 વાગ્યે અમદાવાદમાં દરવાજો ઠીક કરાવવો છે. બજેટ 700 રૂપિયા છે.",
+    "passed": true,
+    "greeting": "હાય મીરા, આ કામકોલ છે. કઈ સેવા, શહેર, સમય અને બજેટ?",
+    "readback": "અમદાવાદમાં દરવાજો 700 રૂપિયામાં કાલે સવારે 10 વાગ્યે ઠીક કરાવો. ખાતરી કરવા માટે હા કહો.",
+    "reply": "વિનંતી સાચવવામાં આવી. તમારી નોકરી હવે પ્રદાતાઓ માટે ખુલ્લી છે.",
+    "booking": {
+      "pay": 700,
+      "title": "get the door fixed",
+      "area": "Ahmedabad",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.18
+  },
+  {
+    "run": "items",
+    "language": "hi",
+    "scenario": "hosted voice booking",
+    "input": "कल सुबह 10 बजे जयपुर में पंखा ठीक करवाना है। बजट 600 रुपये है।",
+    "passed": true,
+    "greeting": "नमस्ते मीरा, यह कामकॉल है। कौन सी सेवा, शहर, समय और बजट?",
+    "readback": "जयपुर में पंखा ठीक करने की ज़रूरत है, कल सुबह 10 बजे, 600 रुपये में। पुष्टि करने के लिए हाँ कहो।",
+    "reply": "अनुरोध सहेजा गया। आपका काम अब प्रदाताओं के लिए खुला है।",
+    "booking": {
+      "pay": 600,
+      "title": "The fan needs to be fixed",
+      "area": "Jaipur",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 7.23
+  },
+  {
+    "run": "items",
+    "language": "ml",
+    "scenario": "hosted voice booking",
+    "input": "നാളെ രാവിലെ 10 മണിക്ക് കൊച്ചിയിൽ ഫാൻ നന്നാക്കണം. ബജറ്റ് 600 രൂപയാണ്.",
+    "passed": true,
+    "greeting": "ഹായ് മീരാ, ഇത് കാംകോൾ ആണ്. ഏത് സർവീസ്, ഏത് സിറ്റി, സമയം, ബഡ്ജറ്റ്?",
+    "readback": "കൊച്ചിയിൽ നാളെ രാവിലെ 10 മണിക്ക് ഫാൻ നന്നാക്കണം, 600 രൂപയാണ് ചിലവ്. ഉറപ്പിക്കാനായി സമ്മതം പറയുക.",
+    "reply": "അപേക്ഷ സംരക്ഷിച്ചു. നിങ്ങളുടെ ജോലി ഇപ്പോൾ ദാതാക്കൾക്കായി തുറന്നിരിക്കുന്നു.",
+    "booking": {
+      "pay": 600,
+      "title": "The fan needs to be repaired",
+      "area": "Kochi",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.18
+  },
+  {
+    "run": "items",
+    "language": "te",
+    "scenario": "hosted voice booking",
+    "input": "రేపు ఉదయం 10 గంటలకు హైదరాబాద్‌లో తలుపు బాగు చేయాలి. బడ్జెట్ 700 రూపాయలు.",
+    "passed": true,
+    "greeting": "హాయ్ మీరా, ఇది కామ్‌కాల్. ఏ సేవ, నగరం, సమయం మరియు బడ్జెట్?",
+    "readback": "హైదరాబాద్‌లో రేపు ఉదయం 10 గంటలకు 700 రూపాయలకు తలుపును రిపేరు చేయాలి. నిర్ధారించడానికి అవును అని చెప్పండి.",
+    "reply": "అభ్యర్థన భద్రపరచబడింది. మీ పని ఇప్పుడు ప్రొవైడర్లకు అందుబాటులో ఉంది.",
+    "booking": {
+      "pay": 700,
+      "title": "The door needs to be repaired",
+      "area": "Hyderabad",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.49
+  },
+  {
+    "run": "confirm",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": true,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "ਬੇਨਤੀ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਗਈ। ਤੁਹਾਡਾ ਕੰਮ ਹੁਣ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ।",
+    "booking": {
+      "pay": 600,
+      "title": "Get the fan fixed",
+      "area": "Amritsar",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.47
+  },
+  {
+    "run": "confirm",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": false,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ 600 ਰੁਪਏ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ, ਜਾਂ ਰੱਦ ਕਰੋ।",
+    "seconds": 9.5
+  },
+  {
+    "run": "retry",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": true,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "ਬੇਨਤੀ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਗਈ। ਤੁਹਾਡਾ ਕੰਮ ਹੁਣ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ।",
+    "clarification": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ 600 ਰੁਪਏ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾ ਲਵੋ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ, ਜਾਂ ਰੱਦ ਕਰੋ।",
+    "booking": {
+      "pay": 600,
+      "title": "Get the fan fixed",
+      "area": "Amritsar",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 11.42
+  },
+  {
+    "run": "retry",
+    "language": "pa",
+    "scenario": "hosted voice booking",
+    "input": "ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ। ਬਜਟ 600 ਰੁਪਏ ਹੈ।",
+    "passed": true,
+    "greeting": "ਹੈਲੋ ਮੀਰਾ, ਇਹ ਕਾਮਕਾਲ ਹੈ। ਕਿਹੜੀ ਸੇਵਾ, ਸ਼ਹਿਰ, ਸਮਾਂ ਅਤੇ ਬਜਟ ਹੈ?",
+    "readback": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਫੈਨ ਠੀਕ ਕਰੋ, ਕੱਲ੍ਹ ਸਵੇਰੇ 10 ਵਜੇ, 600 ਰੁਪਏ ਵਿੱਚ। ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਹਾਂ ਕਹੋ।",
+    "reply": "ਬੇਨਤੀ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਗਈ। ਤੁਹਾਡਾ ਕੰਮ ਹੁਣ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ।",
+    "booking": {
+      "pay": 600,
+      "title": "Fix fan",
+      "area": "Amritsar",
+      "scheduled": "tomorrow 10 AM",
+      "status": "Requested"
+    },
+    "seconds": 8.16
+  }
+]

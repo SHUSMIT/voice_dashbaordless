@@ -616,6 +616,25 @@ async def spoken_turn(state, text, detected):
     return await turn(state,english)
 
 
+def task_readback(state, second):
+    """Ask again when a named repair item disappeared during translation or extraction."""
+    draft=state.get("draft")
+    if not draft:
+        return True
+    transcripts=state.get("original_reply","")+" "+second
+    items={
+        "fan":r"\bfans?\b|पंख[ाे]|पंख्य|পাখা|ফ্যান|પંખ|ಫ್ಯಾನ್|ഫാൻ|ପଙ୍ଖା|ପଖା|ਪੱਖਾ|மின்விசிறி|ఫ్యాన్",
+        "door":r"\bdoors?\b|दरवाज|দরজা|દરવાજ|ಬಾಗಿಲ|വാതിൽ|କବାଟ|ਦਰਵਾਜ਼|கதவ|తలుపు",
+    }
+    for item,pattern in items.items():
+        if re.search(pattern,transcripts,re.I) and not re.search(rf"\b{item}s?\b",draft.title,re.I):
+            state["draft"]=None
+            state["slots"].pop("title",None)
+            state.pop("details",None)
+            return False
+    return True
+
+
 def price_readback(state, localized, second=None):
     """Discard a conflicting draft before the caller can approve it."""
     draft=state.get("draft")
@@ -686,7 +705,9 @@ async def conversation(ws,state,media=None):
                 except Exception:
                     logging.warning("Budget cross-check unavailable")
                     check=""
-                if not price_readback(state,answer,stated_price(check)):
+                if not task_readback(state,check):
+                    answer="I am unsure which item needs service. Please repeat the task."
+                elif not price_readback(state,answer,stated_price(check)):
                     answer="I heard two different amounts. Please repeat just the budget in rupees."
         except Exception:
             logging.exception("Voice turn failed")

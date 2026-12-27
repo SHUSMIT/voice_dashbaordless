@@ -52,6 +52,11 @@ async def run(tmp):
         await v.conversation(ws,state)
         assert "600 rupees" in ws.send_json.await_args_list[1].args[0]["text"]
         assert "Request saved" in state["done"]
+    wrong=draft.model_copy(update={"title":"get a bath done"})
+    for first,second in [("ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ।",""),("","ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ।")]:
+        state=dict(original_reply=first,draft=wrong,slots={"title":wrong.title,"pay":600})
+        assert not v.task_readback(state,second) and not state["draft"] and state["slots"]=={"pay":600}
+    assert v.task_readback(dict(original_reply="ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ।",draft=draft),"")
     await m.BRAIN.http.aclose()
     await m.store.close()
     print("PASS 11-language price, consent and account query checks")
