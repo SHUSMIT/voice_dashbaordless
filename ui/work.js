@@ -280,7 +280,7 @@ jobCard.onchange=async()=>{
  jobCard.value=''
  if(!file)return
  if(file.size>2000000){hint.textContent='Choose a file under 2 MB.';return}
- if(!confirm('Send this job card to Sarvam Document AI? Review the extracted details before sending your request.'))return
+ if(!confirm('Share this job card with Sarvam? You can review the details before booking.'))return
  const original=question.value
  scanJob.disabled=true
  hint.textContent='Reading job details…'

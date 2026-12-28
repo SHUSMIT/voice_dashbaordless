@@ -47,6 +47,8 @@ async def run(tmp):
         return ok
 
     for i,source in enumerate(languages):
+        if os.getenv("CROSS_LANGS") and source not in os.environ["CROSS_LANGS"].split():
+            continue
         c,p="buyer_"+source,"worker_"+source
         m.DEMO_ROLES.update({c:"customer",p:"provider"})
         m.PROVIDERS.add(p)
@@ -113,7 +115,7 @@ async def run(tmp):
             state=dict(user=c,offer=None)
             await ask("customer cost",5,1000,second)
         except Exception as exc:
-            record("exception",source,"",type(exc).__name__,str(getattr(exc,"detail","")),False)
+            record("exception",source,"",type(exc).__name__,str(getattr(getattr(exc,"response",None),"status_code",getattr(exc,"detail",""))),False)
     await m.dispatcher.close()
     await http.aclose()
     await m.store.close()

@@ -24,9 +24,17 @@ async def post(http, path, **kwargs):
     if not S.sarvam_key:
         raise ValueError("SARVAM_API_KEY missing")
     for delay in (1, 2, 4, None):
-        reply = await http.post(S.sarvam_base + path, headers={"api-subscription-key": S.sarvam_key},
-                                timeout=15, **kwargs)
-        if reply.status_code not in (429, 502, 503, 504) or delay is None or path.startswith("/doc-ai"):
+        try:
+            reply = await http.post(S.sarvam_base + path, headers={"api-subscription-key": S.sarvam_key},
+                                    timeout=15, **kwargs)
+        except httpx.TransportError:
+            if path!="/translate" or delay!=1:
+                raise
+            await asyncio.sleep(delay)
+            continue
+        retryable=reply.status_code in (429,502,503,504) or (
+            path=="/translate" and reply.status_code==500 and delay==1)
+        if not retryable or delay is None or path.startswith("/doc-ai"):
             break
         await asyncio.sleep(delay)
     reply.raise_for_status()

@@ -55,7 +55,7 @@ def written_language(text):
     for name,code in (("BENGALI","bn"),("GUJARATI","gu"),("KANNADA","kn"),("MALAYALAM","ml"),
                       ("ORIYA","od"),("GURMUKHI","pa"),("TAMIL","ta"),("TELUGU","te"),("DEVANAGARI","hi")):
         if any(unicodedata.name(c,"").startswith(name) for c in text):
-            if code=="hi" and re.search("उद्या|आहे|मला|पाहिजे|करायच|करा|माझ|वाजता|कृपया करून",text):
+            if code=="hi" and re.search("होल्डवर|किती|उद्या|आहे|मला|पाहिजे|करायच|करा|माझ|वाजता|कृपया करून",text):
                 return "mr"
             return code
     return "en"

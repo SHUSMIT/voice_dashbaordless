@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to book a service · KaamCall</title>
+<link rel="stylesheet" href="dashboard.css">
+<style>
+main{max-width:1040px;margin:auto;padding:24px 5%}
+.row{flex-wrap:wrap;gap:16px}
+a{font-weight:700;color:var(--ink);text-underline-offset:4px}
+h1{margin:30px 0 16px}
+video{display:block;width:100%;max-height:68vh;background:#171727;border-radius:14px;margin:16px 0}
+.brand{padding:0;text-decoration:none}
+select{width:auto;padding:8px}
+small{color:var(--muted)}
+</style>
+<main>
+<div class="row"><a href="/" class="brand">KaamCall</a>
+<label>Audio <select id="language"><option value="en">English</option><option value="hi">हिन्दी</option></select></label></div>
+<h1>From request to repair</h1>
+<p>Follow Meera and Arjun as they agree on a price and finish a job.</p>
+<video controls playsinline preload="metadata" src="guide.mp4" aria-label="KaamCall booking walkthrough">
+<track kind="captions" label="English" srclang="en" src="guide.vtt">
+<track kind="captions" label="हिन्दी" srclang="hi" src="guide-hi.vtt">
+</video>
+<div class="row"><a href="/">Try a booking →</a><div><a href="tel:+16562599189">Call +1 656-259-9189</a><br><small>US number · International rates may apply</small></div></div>
+</main>
+<script>
+const player=document.querySelector('video'), picker=document.querySelector('select')
+function switchTrack(){
+ const playing=!player.paused, seconds=player.currentTime
+ player.src=picker.value==='hi'?'guide-hi.mp4':'guide.mp4'
+ player.currentTime=seconds
+ if(playing)player.play().catch(()=>{})
+}
+picker.onchange=switchTrack
+if(location.hash==='#hi'){picker.value='hi';switchTrack()}
+</script>
+</html>

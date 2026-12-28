@@ -13,15 +13,15 @@ COOKIE = "__Host-kaam-demo"
 
 def guest_page(page):
     return page.replace('<h2 id="loginHeading">', """
-    <h2>Try KaamCall</h2>
-    <p>Book work as Meera. Open a second tab in this browser to reply as a provider.</p>
+    <h2>Try a booking</h2>
+    <p>Start as Meera. Open a second tab in this browser to reply as Arjun or Kavya.</p>
     <div class="demoChoices">
       <button type="button" data-guest="meera"><b>Meera</b><span>Customer →</span></button>
       <button type="button" data-guest="arjun"><b>Arjun</b><span>Provider →</span></button>
       <button type="button" data-guest="kavya"><b>Kavya</b><span>Provider →</span></button>
     </div>
-    <small>Demo jobs stay separate from real accounts. Use fictional details. Voice, chat and job cards go to Sarvam.</small>
-    <hr>
+    <small>Use sample details. Your demo stays in this browser. Voice, chat and job cards are processed by Sarvam.</small>
+    <div class="divider">or</div>
     <h2 id="loginHeading">""").replace('</html>',"""<script>
     for(const button of document.querySelectorAll('[data-guest]')){
       button.onclick=async()=>{

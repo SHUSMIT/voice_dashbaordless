@@ -13,10 +13,17 @@
 <button onclick="historyView()"><i data-icon="history"></i>History</button>
 <button onclick="profileView()"><i data-icon="user-round"></i>Profile</button>
 </nav>
+<a class="sideLine" href="tel:+16562599189"><i data-icon="phone"></i>+1 656-259-9189</a>
 <button id="logout" hidden><i data-icon="log-out"></i>Sign out</button>
 </header>
 <div id="welcome">
-<div class="splash"><h1>Home services,<br>one call away.</h1><img src="/ui/street.svg" alt=""></div>
+<div class="splash"><div class="intro">
+<h1>Home services,<br>one call away.</h1>
+<p>Book a repair or find work in your language.</p>
+<a class="callLine" href="tel:+16562599189"><i data-icon="phone"></i>+1 656-259-9189</a>
+<small>US number · International call rates may apply</small>
+<a class="watch" href="/ui/demo.html">▷ Watch the demo · 37 sec</a>
+</div><img src="/ui/street.svg" alt=""></div>
 <form id="login">
 <h2 id="loginHeading">Sign in by phone</h2>
 <div id="phoneFields">
@@ -96,9 +103,9 @@
 <form id="bookForm">
 <label>Service<select required name="service"></select></label>
 <label>What needs doing?<input name="title" minlength="2" maxlength="140" required placeholder="Fix a leaking kitchen sink"></label>
-<label>Location<input name="area" minlength="2" maxlength="100" required placeholder="Austin, TX"></label>
+<label>Location<input name="area" minlength="2" maxlength="100" required placeholder="Jaipur"></label>
 <label>Day and time<input name="scheduled" minlength="2" maxlength="80" required placeholder="Friday at 4 PM"></label>
-<label>Budget in INR<input name="pay" type="number" min="1" max="100000" step="1" required placeholder="120"></label>
+<label>Budget in INR<input name="pay" type="number" min="1" max="100000" step="1" required placeholder="500"></label>
 <p id="bookError" role="alert"></p>
 <button class="primary">Send request</button>
 <small>A provider must accept before the job is assigned.</small>

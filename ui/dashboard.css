@@ -150,3 +150,41 @@ article:has(.offerList) .actions{grid-column:1/-1;width:100%}
 #login .demoChoices{display:grid;gap:12px;margin:20px 0}
 #login .demoChoices button{display:flex;justify-content:space-between;align-items:center;padding:16px}
 #login .demoChoices span{font-weight:400}
+
+/* Phone and browser entry points */
+.splash{gap:clamp(18px,4vh,44px);padding-top:100px;justify-content:space-between}
+.intro{margin:auto 7% auto 10%;padding-top:12px}
+.intro h1{padding:0}
+.intro p{font-size:clamp(16px,1.35vw,21px);margin:16px 0 22px}
+.callLine,.sideLine{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;color:var(--ink)}
+.callLine{background:var(--ink);color:white;padding:12px 19px;border-radius:13px;font-size:20px}
+.callLine:hover{background:#393951}
+.intro small{display:block;margin-top:9px;color:#634e45}
+.splash img{width:100%;max-height:34vh;object-fit:contain;object-position:bottom}
+.sideLine{margin-top:auto;font-size:15px;padding:12px}
+.sideLine:hover{text-decoration:underline}
+body:has(#welcome:not([hidden])) .sideLine{display:none}
+#logout{margin-top:6px}
+#login h2{font-size:27px;margin-bottom:12px}
+#login p,#login small{color:var(--muted)}
+#login #loginError{color:#b12f20}
+#login .demoChoices{margin:16px 0 12px;gap:8px}
+#login .demoChoices button{padding:12px 16px}
+#login .demoChoices button:hover{border-color:#e78c61;background:#fff5ee}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted)}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--rule)}
+@media(max-width:1050px){.sideLine{display:none}}
+@media(max-width:720px){
+.splash{height:auto;display:block;padding:72px 0 0}
+.intro{margin:0 6%;padding:0}
+.intro h1{display:block;font-size:clamp(31px,8vw,42px)}
+.intro p{margin:10px 0 14px;font-size:15px}
+.callLine{font-size:17px;padding:10px 14px}
+.intro small{font-size:12px}
+.splash img{position:static;display:block;width:100%;max-width:none;height:auto;margin-top:14px;object-fit:contain}
+#login{padding:22px 6% 36px}
+}
+
+body:has(#welcome:not([hidden])) header{z-index:1}
+.watch{display:inline-block;color:var(--ink);font-weight:650;margin-top:18px;text-underline-offset:4px}
+@media(max-width:720px){.watch{margin-top:12px}.intro{padding-top:4px}}
