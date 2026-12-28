@@ -1,5 +1,22 @@
 # KaamCall verification · 28 December 2026
 
+## Latest check · 28 December 2026
+
+[Conversation and booking responses](dec28.csv) include both initial attempts and reruns. All requests used fictional details.
+
+| Check | Result |
+| --- | --- |
+| Public browser voice bookings | 11 of 11 in one run, including the task, location, schedule and exact budget |
+| Individual language checks | 88 of 88 |
+| Cross-language conversations | 254 checks passed across runs, including 121 draft and confirmation language pairs |
+| Account questions | 66 of 66 on the second run |
+| Local regression suites | 19 of 19 |
+| Job cards | PDF, PNG and JPEG returned the expected four fields. A separate public PDF upload left the job list empty. |
+
+The initial account run returned HTTP 503 for one Marathi question about money on hold. The first Malayalam conversation stopped after acceptance due to an upstream error. The complete Malayalam conversation passed on retry. The CSV includes both interrupted attempts. The 254 count uses the full Malayalam rerun in place of its incomplete first run.
+
+The public English and Hindi videos played at 390 and 1440 pixel viewport widths with both caption tracks available. A signed synthetic request received audio on the new destination. No carrier call or SMS was sent. Automated checks cannot establish accuracy for all accents or background noise.
+
 ## Separate deployment and multilingual follow-up
 
 The [Sarvam application](https://sarvam.3-108-105-224.sslip.io/) has its own HTTPS hostname, inbound number, Verify service, app secret, Linux user, browser storage keys and database. The two services currently share EC2, Caddy and the Twilio parent account. Each database directory is private to its own service user. Neither service user could read the other database. The old site and phone route are active.
