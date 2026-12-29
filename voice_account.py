@@ -116,7 +116,9 @@ async def assist(state,text,words,yes,describe):
                                        or re.fullmatch(r"[$0-9., ]+",text)):
         return None
     if not pending and not choice and user in main.PROVIDERS and words in (
-            "start work","finish work","available jobs","what jobs are available"):
+            "start work","finish work","available jobs","what jobs are available",
+            "any jobs","any jobs available","any available jobs","are there any available jobs"):
+        state.pop("account_chat",None)
         return None
     if not pending and not choice and (state.get("draft") or offer.get("status") in ("Negotiating","Requested")):
         if not re.search(r"\b(account|summary|history|hold|unfinished|incomplete|finished|finish|completed|status|earnings|income|paid|rating|ratings|previous|past|other jobs|last job|didnt|not done)\b",words):

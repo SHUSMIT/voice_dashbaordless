@@ -57,6 +57,14 @@ async def run(tmp):
         state=dict(original_reply=first,draft=wrong,slots={"title":wrong.title,"pay":600})
         assert not v.task_readback(state,second) and not state["draft"] and state["slots"]=={"pay":600}
     assert v.task_readback(dict(original_reply="ਪੱਖਾ ਠੀਕ ਕਰਵਾਉਣਾ ਹੈ।",draft=draft),"")
+    drain=draft.model_copy(update={"title":"Repair the drain"})
+    for first,second in [("नाळ दुरुस्त करायचा आहे","नाळ दुरुस्त करायचा आहे"),("","नळ दुरुस्त करायचा आहे")]:
+        state=dict(original_reply=first,draft=drain,slots={"title":drain.title,"pay":600})
+        assert not v.task_readback(state,second)
+        assert state["draft"] is None and state["slots"]=={"pay":600}
+    for title in ("Repair tap","Fix the faucet"):
+        state=dict(original_reply="नळ दुरुस्त करायचा आहे",draft=draft.model_copy(update={"title":title}))
+        assert v.task_readback(state,"")
     await m.BRAIN.http.aclose()
     await m.store.close()
     print("PASS 11-language price, consent and account query checks")

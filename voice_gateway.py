@@ -626,12 +626,17 @@ def task_readback(state, second):
         "fan":r"\bfans?\b|पंख[ाे]|पंख्य|পাখা|ফ্যান|પંખ|ಫ್ಯಾನ್|ഫാൻ|ପଙ୍ଖା|ପଖା|ਪੱਖਾ|மின்விசிறி|ఫ్యాన్",
         "door":r"\bdoors?\b|दरवाज|দরজা|દરવાજ|ಬಾಗಿಲ|വാതിൽ|କବାଟ|ਦਰਵਾਜ਼|கதவ|తలుపు",
     }
-    for item,pattern in items.items():
-        if re.search(pattern,transcripts,re.I) and not re.search(rf"\b{item}s?\b",draft.title,re.I):
-            state["draft"]=None
-            state["slots"].pop("title",None)
-            state.pop("details",None)
-            return False
+    # Both Marathi transcripts can mishear नळ (tap) as नाळ before a repair verb.
+    # In that case ask again instead of guessing which item the caller meant.
+    ambiguous = re.search(r"(?:^|\s)नाळ\s+दुरुस्त",transcripts)
+    items["(?:tap|faucet)"]=r"(?:^|\s)नळ(?=\s|[.,।!?]|$)"
+    missing = any(re.search(pattern,transcripts,re.I) and not re.search(rf"\b{item}s?\b",draft.title,re.I)
+                  for item,pattern in items.items())
+    if ambiguous or missing:
+        state["draft"]=None
+        state["slots"].pop("title",None)
+        state.pop("details",None)
+        return False
     return True
 
 
@@ -856,7 +861,8 @@ async def onboard(state,text,yes):
         return "I haven't registered you. What should I change?"
     state.pop("account",None)
     state["intro"]=(state.get("intro","")+" "+text)[-1800:]
-    prompt=("Extract JSON only from caller's speech. name, address (city is enough), "
+    prompt=("Extract a flat JSON object from caller's speech. Use plain strings except for pay. "
+            "Fields: name, address (city is enough), "
             "role (customer if hiring or provider if offering work), service (choose from "+
             ", ".join(main.SERVICES)+"), title (task), area (city), day, time, pay (integer INR). "
             "Use later corrections and keep all other details unchanged. "
@@ -866,10 +872,20 @@ async def onboard(state,text,yes):
                   temperature=0,reasoning_effort=None,response_format={"type":"json_object"},max_tokens=650))
     r.raise_for_status()
     d=r.json()["choices"][0]["message"]["content"]
-    d=json.loads(d)
+    try:
+        d=json.loads(d)
+    except (ValueError,TypeError):
+        d={}
+    if not isinstance(d,dict):
+        d={}
+    # Some responses nest the city even when a string was requested.
+    if isinstance(d.get("address"),dict):
+        d["address"]=d["address"].get("city")
+    d={k:v.strip() for k,v in d.items() if isinstance(v,str)} | (
+        {"pay":d["pay"]} if type(d.get("pay")) is int else {})
     role=state.get("test_role") or d.get("role")
     name=d.get("name") or ""
-    address=d.get("address") or d.get("area") or ""
+    address=d.get("address") or d.get("area") or d.get("city") or ""
     if role not in ("customer","provider"):
         return "Are you looking for help or offering a service?"
     if not name:

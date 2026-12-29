@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from booking_text import stated_price
 
 
 def run(tmp):
@@ -27,7 +28,8 @@ def run(tmp):
                 words, lang = await sarvam.transcribe(http,audio)
                 back = await sarvam.translate(http,words,"en",lang)
                 print(code,lang,back,flush=True)
-                assert words and raw and lang==code and "500" in back
+                amount = stated_price(back.lower().replace("five hundred rupees", "500 rupees"))
+                assert words and raw and lang==code and amount==500
             assert await sarvam.clear_acceptance(http,"I accept this job.")
             assert not await sarvam.clear_acceptance(http,"Can you increase the price?")
             return [await sarvam.synthesize(http,line,"en",False) for line in

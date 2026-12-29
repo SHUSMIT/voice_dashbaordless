@@ -72,10 +72,10 @@ async def run(tmp):
         await check("Completed")
         await conversation(c,"Not completed",feedback=True)
         assert not (await check("On hold"))["completed_at"]
-        assert "earned 0 rupees" in await conversation(p,"What are my earnings this month?")
-        await conversation(c,"Confirm completion","Five stars")
+        assert (await conversation(p,"What are my earnings this month?")).endswith(": 0 rupees.")
+        await conversation(c,"Confirm completion","Yes","Five stars")
         assert (await check("Completed"))["rating"]==5
-        assert "earned 95 rupees" in await conversation(p,"What are my earnings this month?")
+        assert (await conversation(p,"What are my earnings this month?")).endswith(": 95 rupees.")
         print("PASS two identities, private negotiation, completion, hold, earnings and rating")
     finally:
         server.should_exit=True

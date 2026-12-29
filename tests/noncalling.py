@@ -3,7 +3,7 @@ import os,sys,subprocess,tempfile,time
 from pathlib import Path
 
 server="price_guard voice_account feedback_cases voice_details phone_transport inbound dashboard_login call_overlap late_login negotiation offer_matrix booking_submission bid_ceiling contention_audit smoke_test".split()
-browser="controls dashboard demo_browser five".split()
+browser="controls dashboard demo_browser five demo_roles".split()
 
 def run():
     failures=[]

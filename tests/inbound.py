@@ -15,7 +15,18 @@ async def run():
         assert (await client.post('/incoming')).status_code==403
         india='+919876543210'
         usa='+14155550123'
-        from unittest.mock import patch
+        from unittest.mock import Mock, patch
+        with patch.object(main.BRAIN.http, "post") as model:
+            response = model.return_value = Mock()
+            for content in ('null', '{"name":', '{"name":["Maya"],"role":"customer"}'):
+                response.json.return_value = {"choices":[{"message":{"content":content}}]}
+                state = {}
+                assert "?" in await v.onboard(state,"I need help",False)
+                assert "account" not in state
+            response.json.return_value = {"choices":[{"message":{"content":
+                '{"name":"Maya","role":"customer","address":{"city":"Delhi"},"pay":500}'}}]}
+            assert "Register" in await v.onboard(state,"Maya in Delhi",False)
+            assert state["account"]["address"]=="Delhi" and state["task"]["pay"]==500
         from datetime import datetime, timezone
         import dashboard_otp as otp
         replies=[dict(status='pending',sid='VEtest',date_created=datetime.now(timezone.utc).isoformat()),
@@ -47,7 +58,8 @@ async def run():
             assert (await state(india))['user']==st['user']
             u=await state(usa)
             print(await v.turn(u,'Any jobs?'))
-            print(await v.turn(u,'My price is $140'))
+            assert u["offer"]["pay"]==120
+            print(await v.turn(u,'My price is 140 rupees'))
             print(await v.turn(u,'Yes'))
             returning=await state(india)
             assert returning['offer']['status']=='Negotiating'
@@ -66,7 +78,7 @@ async def run():
             assert c.get('done','').startswith('Request saved')
             p=await talk(provider,'My name is Sam. I am a service provider offering home cleaning in New York.','Yes','No','What jobs are available?')
             assert p['offer']['customer']==c['user']
-            await v.turn(p,'I can do it for $65.')
+            await v.turn(p,'I can do it for 65 rupees.')
             assert 'saved' in await v.turn(p,'Yes')
             await talk(customer,'I accept.')
             await talk(provider,'Start work','Yes')

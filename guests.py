@@ -6,31 +6,13 @@ import secrets
 from fastapi import HTTPException, Request, Response
 
 from config import S
-from local_accounts import roles
+from local_accounts import demo_page, roles
 
 COOKIE = "__Host-kaam-demo"
 
 
 def guest_page(page):
-    return page.replace('<h2 id="loginHeading">', """
-    <h2>Try a booking</h2>
-    <p>Start as Meera. Open a second tab in this browser to reply as Arjun or Kavya.</p>
-    <div class="demoChoices">
-      <button type="button" data-guest="meera"><b>Meera</b><span>Customer →</span></button>
-      <button type="button" data-guest="arjun"><b>Arjun</b><span>Provider →</span></button>
-      <button type="button" data-guest="kavya"><b>Kavya</b><span>Provider →</span></button>
-    </div>
-    <small>Use sample details. Your demo stays in this browser. Voice, chat and job cards are processed by Sarvam.</small>
-    <div class="divider">or</div>
-    <h2 id="loginHeading">""").replace('</html>',"""<script>
-    for(const button of document.querySelectorAll('[data-guest]')){
-      button.onclick=async()=>{
-        button.disabled=true
-        try{loginAs(await api('/guest',{name:button.dataset.guest}))}
-        catch(err){button.disabled=false;el('loginError').textContent=err.message}
-      }
-    }
-    </script></html>""")
+    return demo_page(page, hosted=True)
 
 
 def register(app, main):

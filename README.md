@@ -1,22 +1,29 @@
-# KaamCall
+# KaamCall · Sarvam AI
 
 Book a home service or find local work in 11 languages. Agree on a price in rupees and follow the job through to completion.
 
-**Call +1 656-259-9189** · US number. International calling rates may apply.
+[Try the browser demo](https://sarvam.3-108-105-224.sslip.io/) · [Watch the 37-second demo](https://sarvam.3-108-105-224.sslip.io/ui/demo.html) · [हिन्दी में देखें](https://sarvam.3-108-105-224.sslip.io/ui/demo.html#hi)
 
-[Try KaamCall](https://sarvam.3-108-105-224.sslip.io/) · [Watch the 37-second demo](https://sarvam.3-108-105-224.sslip.io/ui/demo.html) · [हिन्दी में देखें](https://sarvam.3-108-105-224.sslip.io/ui/demo.html#hi)
+**No phone number, SMS code or microphone required.** Use fictional details. You can type instead of speaking. Sarvam AI processes chat, audio and uploaded job cards.
+
+| Demo account | What to try |
+| --- | --- |
+| [Meera · Customer](https://sarvam.3-108-105-224.sslip.io/?demo=meera) | Post a repair request, negotiate a price and rate the work. |
+| [Arjun · Service provider](https://sarvam.3-108-105-224.sslip.io/?demo=arjun) | Quote a price, complete the job and check earnings. |
+
+Use two tabs in the same browser profile to see both sides of the booking. Each browser gets its own demo workspace. The site stores demo records on the server, and the browser cookie lasts eight hours.
 
 ## Try a booking
 
-1. Choose **Meera**. No sign-in is needed for the demo. Use fictional details.
+1. Choose **Meera (customer)** under **Try the demo**. No phone number or code is needed. Use fictional details.
 2. Choose a voice language and select **Call assistant**. Allow microphone access, tap **Speak**, then **Send reply**. You can also type or upload a job card.
 3. Try saying “कल शाम चार बजे जयपुर में नल ठीक करवाना है। बजट पाँच सौ रुपये है।” Check the task, place, time and amount before confirming.
-4. In another tab of the same browser, open the site as **Arjun**. Offer ₹650 for the repair. Switch back to Meera to accept, decline or suggest another price.
+4. Select **Open Arjun (provider)** to open a second tab in the same browser. Offer ₹650 for the repair. Switch back to Meera to accept, decline or suggest another price.
 5. As Arjun, start and finish the work. Check earnings, then return to Meera to rate the job or report unfinished work.
 
 ## Calling from a phone
 
-Dial **+1 656-259-9189**. On your first call, say your name and city and whether you need a service or offer one. For a repair, include the task, schedule and budget. Correct any mistakes before confirming.
+Dial **+1 656-259-9189** to speak to the assistant through Twilio. This is a US number and international calling rates may apply. On your first call, say your name and city and whether you need a service or offer one. For a repair, include the task, schedule and budget. Correct any mistakes before confirming.
 
 The phone line and browser demo use separate accounts. Demo requests stay within your browser’s guest workspace.
 

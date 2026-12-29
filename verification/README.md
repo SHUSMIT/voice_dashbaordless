@@ -1,6 +1,24 @@
-# KaamCall verification · 28 December 2026
+# KaamCall verification
 
-## Latest check · 28 December 2026
+## Judge demo checks · 29 December 2026
+
+The updated entry screen ran locally in both hosted guest and loopback configurations. Chromium opened Meera and Arjun in separate tabs, verified that Arjun could see Meera’s request and checked that a different browser context on the hosted configuration could not. Run `python -m tests.demo_roles` to repeat this check.
+
+| Check | Result |
+| --- | --- |
+| Offline suites | 19 existing suites passed, plus the new demo browser test. Schedule and assistant recovery checks also passed. |
+| Live Sarvam transcripts | 254/254 including 121 draft and confirmation pairs and 55 negotiation turns |
+| Account API | 66/66 |
+| Speech and language matrix | 87/88 initially. Marathi passed all eight checks on rerun. |
+| Public browser audio on the existing deployment | 10/11 initially. Tamil repeated its readback and passed on retry. |
+| Short commands after switching languages | 21/22 in each of two runs, including harness retries. Gujarati confirmation failed in the first run and Tamil cancellation failed in the second. |
+| Phone and document checks | Local lifecycle and feedback rehearsals passed. PDF, PNG and JPEG extraction returned the expected fields. |
+
+The public Twilio number was configured for POST to the expected HTTPS endpoint. A synthetic signed stream received an audio greeting and a response to spoken onboarding details. An unsigned request returned 403. No carrier call was placed.
+
+In the initial Marathi sample both transcripts misheard a tap repair and the draft described a drain. A new local regression check covers that phrase and requires clarification. The speech round-trip amount test checks the price and detected language only. Some translated service descriptions changed. Review the task and amount before confirming, and repeat unclear short commands in a full sentence.
+
+## Previous check · 28 December 2026
 
 [Conversation and booking responses](dec28.csv) include both initial attempts and reruns. All requests used fictional details.
 
